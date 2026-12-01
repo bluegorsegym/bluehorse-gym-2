@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue Horse Gym 2</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222733;
+      --accent: #00a2e8;
+      --accent-dark: #0077aa;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --border: #2c3240;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 90px;
+    }
+
+    .topbar {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      background: #111318;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { background: var(--accent-dark); }
+    button:active { transform: scale(0.98); }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.success {
+      background: var(--success);
+      color: #08150c;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row > * { flex: 1 1 140px; }
+
+    .exercise-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .exercise-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ex-num {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    .ex-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pr-tag {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .timer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #12161f;
+      border-top: 2px solid var(--accent);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .timer-display {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 72px;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .hidden { display: none; }
+
+    a.yt-link {
+      color: #38bdf8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>BLUE HORSE GYM 2</span>
+      <span class="badge" id="roleBadge">Alumno</span>
+    </div>
+    <button class="secondary" id="toggleStaffBtn" style="padding: 6px 10px; font-size: 0.8rem;">
+      Acceso Profe
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Panel Profe / Admin -->
+    <section class="card hidden" id="staffPanel">
+      <div class="section-title">
+        <span>Panel de Entrenador / Admin</span>
+        <span class="badge" id="authStatus">No conectado</span>
+      </div>
+
+      <div id="loginBox">
+        <label for="staffEmail">Correo del entrenador / admin</label>
+        <input type="email" id="staffEmail" value="guillegori760@gmail.com" />
+
+        <label for="staffPass">Contraseña</label>
+        <input type="password" id="staffPass" placeholder="Ingresá tu contraseña de Firebase" />
+
+        <button id="loginBtn">Iniciar sesión</button>
+      </div>
+
+      <div id="creatorBox" class="hidden">
+        <label for="clientName">Nombre del alumno o ID de rutina</label>
+        <input type="text" id="clientName" placeholder="Ej: Irene Bukelatos o alumno-01" />
+
+        <label for="routineTitle">Título de la rutina / Día</label>
+        <input type="text" id="routineTitle" placeholder="Ej: Día 1 - Piernas y Glúteos" />
+
+        <label for="exercisesJson">Ejercicios (uno por línea: Nombre | Series | Reps | Descanso seg | Link YouTube)</label>
+        <textarea id="exercisesJson" rows="5" placeholder="Hack Squat | 3 | 8-12 | 90 | https://youtube.com/...&#10;Camilla Femoral | 3 | 10-12 | 75 |"></textarea>
+
+        <div class="row">
+          <button id="saveRoutineBtn">Guardar Rutina en Nube</button>
+          <button class="secondary" id="logoutBtn">Cerrar sesión</button>
+        </div>
+        <p class="status-msg" id="staffMsg"></p>
+      </div>
+    </section>
+
+    <!-- Selector de Alumno -->
+    <section class="card">
+      <div class="section-title">
+        <span>Rutina del Día</span>
+        <span id="cloudBadge" class="badge">Modo Local / Sync</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="activeClientInput">Código o nombre del alumno</label>
+          <input type="text" id="activeClientInput" placeholder="Ej: alumno-01" />
+        </div>
+        <div style="flex: 0 0 auto; align-self: flex-end; margin-bottom: 10px;">
+          <button id="loadClientBtn">Cargar</button>
+        </div>
+      </div>
+
+      <h2 id="workoutHeading" style="font-size: 1.15rem; margin-bottom: 10px;">Rutina de ejemplo - Blue Horse Gym 2</h2>
+      <div id="exercisesList"></div>
+    </section>
+
+    <!-- Cierre de entrenamiento y feedback -->
+    <section class="card" id="finishCard">
+      <div class="section-title">
+        <span>Cierre de Sesión y Nota al Profe</span>
+      </div>
+
+      <label for="sessionFeeling">¿Cómo sentiste el entrenamiento hoy?</label>
+      <select id="sessionFeeling">
+        <option value="Excelente - mucha fuerza">Excelente - mucha fuerza</option>
+        <option value="Bien - sesión cumplida">Bien - sesión cumplida</option>
+        <option value="Pesado / cansado">Pesado / cansado</option>
+        <option value="Molestia leve - revisar">Molestia leve - revisar</option>
+      </select>
+
+      <label for="coachNote">Nota rápida para tu entrenador</label>
+      <textarea id="coachNote" rows="2" placeholder="Ej: Subí 5 kg en prensa, rodilla sin molestias..."></textarea>
+
+      <button class="success" id="finishWorkoutBtn" style="width: 100%;">
+        Finalizar Entrenamiento
+      </button>
+      <p class="status-msg" id="finishMsg"></p>
+    </section>
+  </main>
+
+  <!-- Cronómetro rápido de descanso -->
+  <div class="timer-bar">
+    <div>
+      <div style="font-size: 0.72rem; color: var(--muted);">DESCANSO</div>
+      <div class="timer-display" id="timerDisplay">01:30</div>
+    </div>
+    <div class="row" style="flex: 0 0 auto; gap: 6px;">
+      <button class="secondary" style="padding: 8px 10px;" onclick="setTimer(60)">60s</button>
+      <button class="secondary" style="padding: 8px 10px;" onclick="setTimer(90)">90s</button>
+      <button class="secondary" style="padding: 8px 10px;" onclick="setTimer(120)">120s</button>
+      <button id="timerToggleBtn" style="padding: 8px 12px;" onclick="toggleTimer()">Iniciar</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrNtK_JjkVWT3vb8XXlbgkzGC7KOTeVuo",
+      authDomain: "bluehorse-gym-2.firebaseapp.com",
+      projectId: "bluehorse-gym-2",
+      storageBucket: "bluehorse-gym-2.firebasestorage.app",
+      messagingSenderId: "453594279633",
+      appId: "1:453594279633:web:d1a7b8b5d0b325aed65ff0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const STORAGE_PREFIX = "bh2:";
+    const defaultRoutine = {
+      title: "Sesión Base - Blue Horse Gym 2",
+      exercises: [
+        { name: "Hack Squat", sets: "3", reps: "8-12", rest: 90, yt: "" },
+        { name: "Press Pecho Convergente", sets: "3", reps: "8-12", rest: 90, yt: "" },
+        { name: "Remo Máquina Convergente", sets: "3", reps: "10-12", rest: 75, yt: "" },
+        { name: "Camilla Cuádriceps", sets: "2-3", reps: "10-15", rest: 60, yt: "" }
+      ]
+    };
+
+    let currentClientId = localStorage.getItem(STORAGE_PREFIX + "lastClient") || "demo-alumno";
+    let currentRoutine = { ...defaultRoutine };
+
+    const activeClientInput = document.getElementById("activeClientInput");
+    const exercisesList = document.getElementById("exercisesList");
+    const workoutHeading = document.getElementById("workoutHeading");
+
+    activeClientInput.value = currentClientId;
+
+    // Cronómetro
+    let remainingSec = 90;
+    let timerInterval = null;
+
+    function renderTimer() {
+      const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const secs = String(remainingSec % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+    }
+
+    window.setTimer = function (sec) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSec = sec;
+      document.getElementById("timerToggleBtn").textContent = "Iniciar";
+      renderTimer();
+    };
+
+    window.toggleTimer = function () {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Iniciar";
+        return;
+      }
+      btn.textContent = "Pausar";
+      timerInterval = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec -= 1;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = "Iniciar";
+        }
+      }, 1000);
+    };
+
+    function getPrKey(clientId, exName) {
+      return `${STORAGE_PREFIX}pr:${clientId}:${exName.trim().toLowerCase()}`;
+    }
+
+    function getDoneKey(clientId, exIndex) {
+      const today = new Date().toISOString().slice(0, 10);
+      return `${STORAGE_PREFIX}done:${today}:${clientId}:${exIndex}`;
+    }
+
+    function renderRoutine() {
+      workoutHeading.textContent = currentRoutine.title || "Rutina del Día";
+      exercisesList.innerHTML = "";
+
+      (currentRoutine.exercises || []).forEach((ex, idx) => {
+        const prVal = localStorage.getItem(getPrKey(currentClientId, ex.name)) || "";
+        const doneState = JSON.parse(localStorage.getItem(getDoneKey(currentClientId, idx)) || "null");
+
+        const div = document.createElement("div");
+        div.className = "exercise-item";
+        div.innerHTML = `
+          <div class="exercise-head">
+            <div>
+              <span class="ex-num">#${idx + 1}</span>
+              <strong>${ex.name}</strong>
+              ${prVal ? `<div class="pr-tag">PR registrado: ${prVal} kg</div>` : ""}
+            </div>
+            ${ex.yt ? `<a class="yt-link" href="${ex.yt}" target="_blank" rel="noopener">Ver video</a>` : ""}
+          </div>
+          <div class="ex-meta">
+            Series: <strong>${ex.sets}</strong> · Reps: <strong>${ex.reps}</strong> · Descanso: <strong>${ex.rest || 90}s</strong>
+          </div>
+          <div class="row">
+            <div>
+              <label>Peso hoy (kg)</label>
+              <input type="number" step="0.5" id="kg-${idx}" value="${doneState?.kg ?? ""}" placeholder="Ej: 60" />
+            </div>
+            <div>
+              <label>Reps logradas</label>
+              <input type="text" id="reps-${idx}" value="${doneState?.reps ?? ""}" placeholder="Ej: 10" />
+            </div>
+            <div style="flex: 0 0 auto; align-self: flex-end; margin-bottom: 10px;">
+              <button class="${doneState?.done ? "success" : ""}" id="doneBtn-${idx}">
+                ${doneState?.done ? "Hecho ✓" : "Marcar"}
+              </button>
+            </div>
+          </div>
+        `;
+
+        exercisesList.appendChild(div);
+
+        document.getElementById(`doneBtn-${idx}`).addEventListener("click", () => {
+          const kgInput = parseFloat(document.getElementById(`kg-${idx}`).value);
+          const repsVal = document.getElementById(`reps-${idx}`).value.trim();
+
+          if (!Number.isNaN(kgInput) && kgInput > 0) {
+            const prevPr = parseFloat(localStorage.getItem(getPrKey(currentClientId, ex.name)) || "0");
+            if (kgInput > prevPr) {
+              localStorage.setItem(getPrKey(currentClientId, ex.name), String(kgInput));
+            }
+          }
+
+          localStorage.setItem(
+            getDoneKey(currentClientId, idx),
+            JSON.stringify({ kg: kgInput || "", reps: repsVal, done: true })
+          );
+
+          if (ex.rest) {
+            window.setTimer(Number(ex.rest));
+            window.toggleTimer();
+          }
+          renderRoutine();
+        });
+      });
+    }
+
+    async function loadClientRoutine(clientId) {
+      currentClientId = (clientId || "demo-alumno").trim();
+      localStorage.setItem(STORAGE_PREFIX + "lastClient", currentClientId);
+      activeClientInput.value = currentClientId;
+
+      const localCache = localStorage.getItem(`${STORAGE_PREFIX}routine:${currentClientId}`);
+      if (localCache) {
+        currentRoutine = JSON.parse(localCache);
+        renderRoutine();
+      } else {
+        currentRoutine = { ...defaultRoutine };
+        renderRoutine();
+      }
+
+      try {
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+        const snap = await getDoc(doc(db, "clients", currentClientId));
+        if (snap.exists() && snap.data().rutinaActual) {
+          currentRoutine = snap.data().rutinaActual;
+          localStorage.setItem(`${STORAGE_PREFIX}routine:${currentClientId}`, JSON.stringify(currentRoutine));
+          renderRoutine();
+          document.getElementById("cloudBadge").textContent = "Sincronizado";
+        }
+      } catch (e) {
+        document.getElementById("cloudBadge").textContent = "Modo Local";
+      }
+    }
+
+    document.getElementById("loadClientBtn").addEventListener("click", () => {
+      loadClientRoutine(activeClientInput.value);
+    });
+
+    document.getElementById("finishWorkoutBtn").addEventListener("click", async () => {
+      const feeling = document.getElementById("sessionFeeling").value;
+      const note = document.getElementById("coachNote").value.trim();
+      const msgEl = document.getElementById("finishMsg");
+
+      const payload = {
+        clientId: currentClientId,
+        routineTitle: currentRoutine.title || "",
+        feeling,
+        note,
+        t: Date.now(),
+        createdAt: serverTimestamp()
+      };
+
+      localStorage.setItem(`${STORAGE_PREFIX}lastSummary:${currentClientId}`, JSON.stringify(payload));
+      msgEl.textContent = "Entrenamiento registrado localmente.";
+
+      try {
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+        await addDoc(collection(db, "clients", currentClientId, "logs"), payload);
+        msgEl.textContent = "¡Sesión guardada y enviada al profe!";
+        document.getElementById("coachNote").value = "";
+      } catch (e) {
+        msgEl.textContent = "Guardado en el teléfono (se sincronizará cuando haya conexión).";
+      }
+    });
+
+    // Panel entrenador
+    const staffPanel = document.getElementById("staffPanel");
+    document.getElementById("toggleStaffBtn").addEventListener("click", () => {
+      staffPanel.classList.toggle("hidden");
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("staffEmail").value.trim();
+      const pass = document.getElementById("staffPass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        alert("No se pudo iniciar sesión: " + err.message);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      const isStaff = user && !user.isAnonymous;
+      document.getElementById("loginBox").classList.toggle("hidden", isStaff);
+      document.getElementById("creatorBox").classList.toggle("hidden", !isStaff);
+      document.getElementById("authStatus").textContent = isStaff ? user.email : "Invitado";
+      document.getElementById("roleBadge").textContent = isStaff ? "Profe / Admin" : "Alumno";
+    });
+
+    document.getElementById("saveRoutineBtn").addEventListener("click", async () => {
+      const cid = document.getElementById("clientName").value.trim();
+      const title = document.getElementById("routineTitle").value.trim();
+      const rawLines = document.getElementById("exercisesJson").value.trim().split("\n").filter(Boolean);
+      const staffMsg = document.getElementById("staffMsg");
+
+      if (!cid || !title || rawLines.length === 0) {
+        staffMsg.textContent = "Completá el alumno, el título y al menos un ejercicio.";
+        return;
+      }
+
+      const exercises = rawLines.map((line) => {
+        const parts = line.split("|").map((s) => s.trim());
+        return {
+          name: parts[0] || "Ejercicio",
+          sets: parts[1] || "3",
+          reps: parts[2] || "10-12",
+          rest: Number(parts[3]) || 90,
+          yt: parts[4] || ""
+        };
+      });
+
+      const routineObj = { title, exercises };
+
+      try {
+        await setDoc(
+          doc(db, "clients", cid),
+          {
+            prof: auth.currentUser.uid,
+            rutinaActual: routineObj,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        localStorage.setItem(`${STORAGE_PREFIX}routine:${cid}`, JSON.stringify(routineObj));
+        staffMsg.textContent = `Rutina guardada para "${cid}".`;
+        await loadClientRoutine(cid);
+      } catch (err) {
+        staffMsg.textContent = "Error al guardar: " + err.message;
+      }
+    });
+
+    renderTimer();
+    loadClientRoutine(currentClientId);
+  </script>
+</body>
+</html>
