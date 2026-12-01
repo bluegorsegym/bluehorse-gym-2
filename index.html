@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00a2e8" />
+  <title>Blue Horse Gym 2</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222733;
+      --accent: #00a2e8;
+      --accent-dark: #0077aa;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --border: #2c3240;
+      --success: #22c55e;
+      --pr: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 64px;
+    }
+    .header {
+      background: var(--accent);
+      color: #07131a;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .header p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061218;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      margin-bottom: 10px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    button {
+      background: var(--accent);
+      color: #061218;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .list-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .exercise-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .exercise-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+    .badge-role {
+      background: rgba(0, 162, 232, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(0, 162, 232, 0.4);
+    }
+    .badge-pr {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--pr);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .timer-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .status {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Blue Horse Gym 2</h1>
+        <p id="headerSubtitle">Gestión · Rutinas · Entrenamiento</p>
+      </div>
+      <button id="btnLogout" class="secondary small hidden" type="button">Salir</button>
+    </header>
+
+    <section id="authCard" class="card">
+      <div class="card-title">Ingresar a Blue Horse Gym 2</div>
+      <label for="userName">Nombre</label>
+      <input id="userName" type="text" placeholder="Ej: Guillermo / Profe / Alumno" />
+      <label for="userEmail">Correo (usa guillegori760@gmail.com para Administrador)</label>
+      <input id="userEmail" type="email" placeholder="guillegori760@gmail.com" />
+      <label for="userRole">Rol de ingreso</label>
+      <select id="userRole">
+        <option value="admin">Administrador</option>
+        <option value="coach">Profesor / Coach</option>
+        <option value="client" selected>Alumno / Cliente</option>
+      </select>
+      <button id="btnLogin" type="button" style="width:100%;">Entrar</button>
+      <div id="syncStatus" class="status" style="margin-top:8px;">Guardado local activo (bh2:...). Conectando...</div>
+    </section>
+
+    <div id="appShell" class="hidden">
+      <nav class="nav-tabs">
+        <button id="tabTrain" class="tab-btn active" type="button">Entrenar</button>
+        <button id="tabRoutines" class="tab-btn" type="button">Rutinas</button>
+        <button id="tabStaff" class="tab-btn" type="button">Admin y Profes</button>
+      </nav>
+
+      <!-- VISTA 1: ENTRENAMIENTO -->
+      <section id="viewTrain">
+        <div class="card">
+          <div class="card-title">
+            <span>Cronómetro de descanso</span>
+            <span id="timerLabel" class="status">Listo</span>
+          </div>
+          <div class="timer-box">
+            <div id="timerDisplay" class="timer-num">01:30</div>
+            <div class="row-3" style="margin:0;">
+              <button type="button" class="secondary small" data-sec="60">60s</button>
+              <button type="button" class="secondary small" data-sec="90">90s</button>
+              <button type="button" class="secondary small" data-sec="120">120s</button>
+            </div>
+            <button id="btnTimerStop" type="button" class="danger small">Parar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Alumno y rutina activa</div>
+          <label for="trainClientSelect">Seleccionar alumno</label>
+          <select id="trainClientSelect"></select>
+          <div id="activeRoutineInfo" class="status">Sin rutina asignada todavía.</div>
+          <div id="routineExercisesView"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Cargar serie</div>
+          <label for="setExercise">Ejercicio</label>
+          <input id="setExercise" type="text" placeholder="Ej: Hack Squat / Prensa 45° / Remo" />
+          <div class="row-3">
+            <div>
+              <label for="setWeight">Peso (kg)</label>
+              <input id="setWeight" type="number" step="0.5" min="0" placeholder="80" />
+            </div>
+            <div>
+              <label for="setReps">Reps</label>
+              <input id="setReps" type="number" min="1" placeholder="10" />
+            </div>
+            <div>
+              <label for="setRir">RIR</label>
+              <select id="setRir">
+                <option value="0">RIR 0</option>
+                <option value="1">RIR 1</option>
+                <option value="2" selected>RIR 2</option>
+                <option value="3">RIR 3</option>
+              </select>
+            </div>
+          </div>
+          <button id="btnAddSet" type="button" style="width:100%;">Guardar serie</button>
+          <div id="setsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Nota para el coach</div>
+          <textarea id="coachNoteInput" placeholder="Sensaciones, molestias o aviso para el coach..."></textarea>
+          <div class="row-2">
+            <button id="btnSaveNote" type="button">Guardar nota</button>
+            <button id="btnEndSession" type="button" class="secondary">Finalizar sesión</button>
+          </div>
+          <div id="sessionSummary" class="status" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: RUTINAS -->
+      <section id="viewRoutines" class="hidden">
+        <div class="card">
+          <div class="card-title">Armar o copiar rutina</div>
+          <label for="routineClientSelect">Alumno destino</label>
+          <select id="routineClientSelect"></select>
+          <label for="routineTitleInput">Nombre de la rutina</label>
+          <input id="routineTitleInput" type="text" placeholder="Ej: Día 1 - Piernas / Torso A" />
+
+          <div class="row-2">
+            <div>
+              <label for="copyFromClientSelect">Copiar rutina de otro alumno</label>
+              <select id="copyFromClientSelect"></select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button id="btnCopyRoutine" type="button" class="secondary" style="width:100%;margin-bottom:10px;">Copiar rutina</button>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:10px 0 12px;" />
+
+          <div class="card-title" style="font-size:0.94rem;">Agregar ejercicio a la rutina</div>
+          <label for="newExName">Nombre del ejercicio</label>
+          <input id="newExName" type="text" placeholder="Ej: Prensa 45° / Máquina de Pecho" />
+          <div class="row-3">
+            <div>
+              <label for="newExSets">Series</label>
+              <input id="newExSets" type="number" min="1" value="3" />
+            </div>
+            <div>
+              <label for="newExReps">Reps</label>
+              <input id="newExReps" type="text" value="8-12" />
+            </div>
+            <div>
+              <label for="newExRest">Descanso</label>
+              <input id="newExRest" type="text" value="90s" />
+            </div>
+          </div>
+          <button id="btnAddExercise" type="button" style="width:100%;">Agregar ejercicio</button>
+
+          <div id="builderExercisesList"></div>
+
+          <button id="btnSaveRoutine" type="button" style="width:100%;margin-top:12px;">Guardar rutina del alumno</button>
+          <div id="routineMsg" class="status" style="margin-top:6px;"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: ADMIN Y PROFES -->
+      <section id="viewStaff" class="hidden">
+        <div class="card">
+          <div class="card-title">Profesores a cargo</div>
+          <div class="row-2">
+            <div>
+              <label for="newCoachName">Nombre del profe</label>
+              <input id="newCoachName" type="text" placeholder="Ej: Lucas" />
+            </div>
+            <div>
+              <label for="newCoachEmail">Correo del profe</label>
+              <input id="newCoachEmail" type="email" placeholder="profe@correo.com" />
+            </div>
+          </div>
+          <button id="btnAddCoach" type="button" style="width:100%;">Agregar profe</button>
+          <div id="coachesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Alumnos y profe asignado</div>
+          <div class="row-2">
+            <div>
+              <label for="newClientName">Nombre del alumno</label>
+              <input id="newClientName" type="text" placeholder="Ej: Martín Pérez" />
+            </div>
+            <div>
+              <label for="newClientCoach">Profe asignado</label>
+              <select id="newClientCoach"></select>
+            </div>
+          </div>
+          <button id="btnAddClient" type="button" style="width:100%;">Agregar alumno</button>
+          <div id="clientsList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrNtK_JjkVWT3vb8XXlbgkzGC7KOTeVuo",
+      authDomain: "bluehorse-gym-2.firebaseapp.com",
+      projectId: "bluehorse-gym-2",
+      storageBucket: "bluehorse-gym-2.appspot.com",
+      messagingSenderId: "0",
+      appId: "1:0:web:bluehorsegym2"
+    };
+
+    const ADMIN_EMAIL = "guillegori760@gmail.com";
+    const STORAGE_KEY = "bh2:gym:v2";
+
+    let db = null;
+    let auth = null;
+    let currentUid = null;
+
+    const defaultState = {
+      session: { loggedIn: false, name: "", email: "", role: "client" },
+      coaches: [{ id: "c1", name: "Coach Principal", email: ADMIN_EMAIL }],
+      clients: [
+        { id: "a1", name: "Alumno Demo 1", coachId: "c1" },
+        { id: "a2", name: "Alumno Demo 2", coachId: "c1" }
+      ],
+      routinesByClient: {
+        a1: {
+          title: "Rutina Base A",
+          exercises: [
+            { id: "ex1", name: "Hack Squat", sets: 3, reps: "8-10", rest: "120s" },
+            { id: "ex2", name: "Remo en Máquina", sets: 3, reps: "10-12", rest: "90s" }
+          ]
+        }
+      },
+      draftExercises: [],
+      setsByClient: { a1: [] },
+      prsByClient: { a1: {} },
+      notesByClient: { a1: "" },
+      selectedClientId: "a1"
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function syncEvent(type, payload) {
+      if (!db || !currentUid) return;
+      try {
+        await addDoc(collection(db, "bh2_logs"), {
+          uid: currentUid,
+          actorName: state.session.name || "Usuario",
+          actorEmail: state.session.email || "",
+          role: state.session.role || "client",
+          type,
+          payload,
+          createdAt: serverTimestamp()
+        });
+      } catch (_) {}
+    }
+
+    function isAdminUser() {
+      return state.session.role === "admin" ||
+        (state.session.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+    }
+
+    function canManageGym() {
+      return isAdminUser() || state.session.role === "coach";
+    }
+
+    function getClientRoutine(clientId) {
+      if (!state.routinesByClient[clientId]) {
+        state.routinesByClient[clientId] = { title: "", exercises: [] };
+      }
+      return state.routinesByClient[clientId];
+    }
+
+    function getClientSets(clientId) {
+      if (!state.setsByClient[clientId]) state.setsByClient[clientId] = [];
+      return state.setsByClient[clientId];
+    }
+
+    function getClientPrs(clientId) {
+      if (!state.prsByClient[clientId]) state.prsByClient[clientId] = {};
+      return state.prsByClient[clientId];
+    }
+
+    function switchTab(tabName) {
+      ["Train", "Routines", "Staff"].forEach((t) => {
+        document.getElementById("tab" + t).classList.toggle("active", t === tabName);
+        document.getElementById("view" + t).classList.toggle("hidden", t !== tabName);
+      });
+    }
+
+    function renderAll() {
+      const authCard = document.getElementById("authCard");
+      const appShell = document.getElementById("appShell");
+      const btnLogout = document.getElementById("btnLogout");
+      const subtitle = document.getElementById("headerSubtitle");
+
+      if (!state.session.loggedIn) {
+        authCard.classList.remove("hidden");
+        appShell.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+        subtitle.textContent = "Gestión · Rutinas · Entrenamiento";
+        return;
+      }
+
+      authCard.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      btnLogout.classList.remove("hidden");
+
+      const roleLabel = isAdminUser() ? "Administrador" : (state.session.role === "coach" ? "Profesor" : "Alumno");
+      subtitle.textContent = `${state.session.name} · ${roleLabel}`;
+
+      // Mostrar pestañas de gestión según rol
+      const staffTab = document.getElementById("tabStaff");
+      const routinesTab = document.getElementById("tabRoutines");
+      staffTab.classList.toggle("hidden", !isAdminUser());
+      routinesTab.classList.toggle("hidden", !canManageGym());
+      if (!canManageGym()) switchTab("Train");
+
+      // Selects de alumnos
+      const clientOptions = state.clients
+        .map((c) => `<option value="${c.id}" ${c.id === state.selectedClientId ? "selected" : ""}>${c.name}</option>`)
+        .join("");
+
+      const trainSelect = document.getElementById("trainClientSelect");
+      const routineSelect = document.getElementById("routineClientSelect");
+      const copySelect = document.getElementById("copyFromClientSelect");
+      trainSelect.innerHTML = clientOptions;
+      routineSelect.innerHTML = clientOptions;
+      copySelect.innerHTML = `<option value="">-- Elegir alumno --</option>` + clientOptions;
+
+      const activeClientId = state.selectedClientId || (state.clients[0] && state.clients[0].id) || "a1";
+      state.selectedClientId = activeClientId;
+      trainSelect.value = activeClientId;
+      routineSelect.value = activeClientId;
+
+      // Rutina asignada en vista Entrenar (con opción de eliminar ejercicio)
+      const activeRoutine = getClientRoutine(activeClientId);
+      const infoEl = document.getElementById("activeRoutineInfo");
+      const exViewEl = document.getElementById("routineExercisesView");
+
+      if (!activeRoutine.exercises.length) {
+        infoEl.textContent = activeRoutine.title ? `Rutina: ${activeRoutine.title} (sin ejercicios)` : "Sin rutina asignada todavía.";
+        exViewEl.innerHTML = "";
+      } else {
+        infoEl.textContent = `Rutina: ${activeRoutine.title || "Asignada"} (${activeRoutine.exercises.length} ejercicios)`;
+        exViewEl.innerHTML = activeRoutine.exercises.map((ex, idx) => `
+          <div class="exercise-block">
+            <div class="exercise-head">
+              <div>
+                <strong>${idx + 1}. ${ex.name}</strong>
+                <div class="status">${ex.sets} series × ${ex.reps} reps · Descanso ${ex.rest}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="secondary small" data-pick-ex="${ex.name}">Usar</button>
+                ${canManageGym() ? `<button type="button" class="danger small" data-del-routine-ex="${ex.id}">Eliminar</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Series cargadas (con opción de eliminar serie)
+      const sets = getClientSets(activeClientId);
+      const setsContainer = document.getElementById("setsContainer");
+      setsContainer.innerHTML = sets.map((s) => `
+        <div class="list-item">
+          <div>
+            <strong>${s.exercise}</strong>${s.isPr ? '<span class="badge badge-pr">PR</span>' : ""}
+            <div class="status">${s.weight} kg × ${s.reps} reps · RIR ${s.rir} · ${s.time}</div>
+          </div>
+          <button type="button" class="danger small" data-del-set="${s.id}">Eliminar</button>
+        </div>
+      `).join("");
+
+      document.getElementById("coachNoteInput").value = state.notesByClient[activeClientId] || "";
+
+      // Constructor de rutina
+      const draftList = document.getElementById("builderExercisesList");
+      draftList.innerHTML = state.draftExercises.map((ex, i) => `
+        <div class="list-item">
+          <div>
+            <strong>${i + 1}. ${ex.name}</strong>
+            <div class="status">${ex.sets} series × ${ex.reps} · ${ex.rest}</div>
+          </div>
+          <button type="button" class="danger small" data-del-draft="${ex.id}">Eliminar</button>
+        </div>
+      `).join("");
+
+      // Profes y alumnos en vista Admin
+      const coachOptions = state.coaches
+        .map((c) => `<option value="${c.id}">${c.name}</option>`)
+        .join("");
+      document.getElementById("newClientCoach").innerHTML = coachOptions;
+
+      document.getElementById("coachesList").innerHTML = state.coaches.map((c) => `
+        <div class="list-item">
+          <div>
+            <strong>${c.name}</strong><span class="badge badge-role">Profe</span>
+            <div class="status">${c.email || "Sin correo"}</div>
+          </div>
+          ${c.id !== "c1" ? `<button type="button" class="danger small" data-del-coach="${c.id}">Eliminar</button>` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("clientsList").innerHTML = state.clients.map((cl) => {
+        const assigned = state.coaches.find((ch) => ch.id === cl.coachId);
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${cl.name}</strong>
+              <div class="status">Profe a cargo: ${assigned ? assigned.name : "Sin asignar"}</div>
+            </div>
+            ${state.clients.length > 1 ? `<button type="button" class="danger small" data-del-client="${cl.id}">Eliminar</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Eventos de sesión y pestañas
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      const name = document.getElementById("userName").value.trim() || "Usuario Blue Horse 2";
+      const email = document.getElementById("userEmail").value.trim();
+      let role = document.getElementById("userRole").value;
+      if (email.toLowerCase() === ADMIN_EMAIL) role = "admin";
+      state.session = { loggedIn: true, name, email, role };
+      saveState();
+      renderAll();
+      syncEvent("login", { name, email, role });
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      state.session.loggedIn = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("tabTrain").addEventListener("click", () => switchTab("Train"));
+    document.getElementById("tabRoutines").addEventListener("click", () => {
+      const r = getClientRoutine(state.selectedClientId);
+      document.getElementById("routineTitleInput").value = r.title || "";
+      state.draftExercises = JSON.parse(JSON.stringify(r.exercises || []));
+      switchTab("Routines");
+      renderAll();
+    });
+    document.getElementById("tabStaff").addEventListener("click", () => switchTab("Staff"));
+
+    // Cambio de alumno
+    document.getElementById("trainClientSelect").addEventListener("change", (e) => {
+      state.selectedClientId = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("routineClientSelect").addEventListener("change", (e) => {
+      state.selectedClientId = e.target.value;
+      const r = getClientRoutine(state.selectedClientId);
+      document.getElementById("routineTitleInput").value = r.title || "";
+      state.draftExercises = JSON.parse(JSON.stringify(r.exercises || []));
+      saveState();
+      renderAll();
+    });
+
+    // Copiar rutina de otro alumno
+    document.getElementById("btnCopyRoutine").addEventListener("click", () => {
+      const sourceId = document.getElementById("copyFromClientSelect").value;
+      const msg = document.getElementById("routineMsg");
+      if (!sourceId) {
+        msg.textContent = "Elegí un alumno de origen para copiar su rutina.";
+        return;
+      }
+      const sourceRoutine = getClientRoutine(sourceId);
+      state.draftExercises = (sourceRoutine.exercises || []).map((ex, i) => ({
+        ...ex,
+        id: "ex_" + Date.now() + "_" + i
+      }));
+      if (!document.getElementById("routineTitleInput").value.trim() && sourceRoutine.title) {
+        document.getElementById("routineTitleInput").value = sourceRoutine.title + " (Copia)";
+      }
+      saveState();
+      renderAll();
+      msg.textContent = "Rutina copiada al borrador. Revisá y tocá 'Guardar rutina del alumno'.";
+    });
+
+    // Agregar y eliminar ejercicios en borrador
+    document.getElementById("btnAddExercise").addEventListener("click", () => {
+      const name = document.getElementById("newExName").value.trim();
+      if (!name) return;
+      state.draftExercises.push({
+        id: "ex_" + Date.now(),
+        name,
+        sets: parseInt(document.getElementById("newExSets").value, 10) || 3,
+        reps: document.getElementById("newExReps").value.trim() || "8-12",
+        rest: document.getElementById("newExRest").value.trim() || "90s"
+      });
+      document.getElementById("newExName").value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("builderExercisesList").addEventListener("click", (e) => {
+      const id = e.target.dataset.delDraft;
+      if (!id) return;
+      state.draftExercises = state.draftExercises.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+    });
+
+    // Guardar rutina del alumno
+    document.getElementById("btnSaveRoutine").addEventListener("click", () => {
+      const targetId = document.getElementById("routineClientSelect").value;
+      const title = document.getElementById("routineTitleInput").value.trim() || "Rutina asignada";
+      state.routinesByClient[targetId] = {
+        title,
+        exercises: JSON.parse(JSON.stringify(state.draftExercises))
+      };
+      state.selectedClientId = targetId;
+      saveState();
+      renderAll();
+      document.getElementById("routineMsg").textContent = "Rutina guardada y asignada.";
+      syncEvent("routine_saved", { clientId: targetId, title, count: state.draftExercises.length });
+    });
+
+    // Acciones sobre ejercicios asignados o series cargadas
+    document.getElementById("routineExercisesView").addEventListener("click", (e) => {
+      const pickName = e.target.dataset.pickEx;
+      if (pickName) {
+        document.getElementById("setExercise").value = pickName;
+        return;
+      }
+      const delExId = e.target.dataset.delRoutineEx;
+      if (delExId && canManageGym()) {
+        const r = getClientRoutine(state.selectedClientId);
+        r.exercises = r.exercises.filter((item) => item.id !== delExId);
+        saveState();
+        renderAll();
+        syncEvent("routine_exercise_deleted", { clientId: state.selectedClientId, exerciseId: delExId });
+      }
+    });
+
+    document.getElementById("btnAddSet").addEventListener("click", () => {
+      const cid = state.selectedClientId;
+      const exercise = document.getElementById("setExercise").value.trim() || "Ejercicio";
+      const weight = parseFloat(document.getElementById("setWeight").value) || 0;
+      const reps = parseInt(document.getElementById("setReps").value, 10) || 0;
+      const rir = document.getElementById("setRir").value;
+
+      const prs = getClientPrs(cid);
+      const key = exercise.toLowerCase();
+      const score = weight * (1 + reps / 30);
+      const isPr = score > 0 && score > (prs[key] || 0);
+      if (isPr) prs[key] = score;
+
+      const entry = {
+        id: "s_" + Date.now(),
+        exercise,
+        weight,
+        reps,
+        rir,
+        isPr,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      getClientSets(cid).unshift(entry);
+      saveState();
+      renderAll();
+      syncEvent("set_added", { clientId: cid, ...entry });
+      startTimer(90);
+    });
+
+    document.getElementById("setsContainer").addEventListener("click", (e) => {
+      const setId = e.target.dataset.delSet;
+      if (!setId) return;
+      const cid = state.selectedClientId;
+      state.setsByClient[cid] = getClientSets(cid).filter((s) => s.id !== setId);
+      saveState();
+      renderAll();
+      syncEvent("set_deleted", { clientId: cid, setId });
+    });
+
+    // Nota y cierre de sesión
+    document.getElementById("btnSaveNote").addEventListener("click", () => {
+      const cid = state.selectedClientId;
+      const note = document.getElementById("coachNoteInput").value.trim();
+      state.notesByClient[cid] = note;
+      saveState();
+      document.getElementById("sessionSummary").textContent = "Nota guardada.";
+      syncEvent("coach_note", { clientId: cid, note });
+    });
+
+    document.getElementById("btnEndSession").addEventListener("click", () => {
+      const cid = state.selectedClientId;
+      const note = document.getElementById("coachNoteInput").value.trim();
+      state.notesByClient[cid] = note;
+      const list = getClientSets(cid);
+      const prCount = list.filter((x) => x.isPr).length;
+      saveState();
+      document.getElementById("sessionSummary").textContent = `Sesión registrada: ${list.length} series, ${prCount} PR(s).`;
+      syncEvent("session_finished", { clientId: cid, setsCount: list.length, prCount, note });
+    });
+
+    // Gestión de profes y alumnos
+    document.getElementById("btnAddCoach").addEventListener("click", () => {
+      const name = document.getElementById("newCoachName").value.trim();
+      const email = document.getElementById("newCoachEmail").value.trim();
+      if (!name) return;
+      state.coaches.push({ id: "ch_" + Date.now(), name, email });
+      document.getElementById("newCoachName").value = "";
+      document.getElementById("newCoachEmail").value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("coachesList").addEventListener("click", (e) => {
+      const id = e.target.dataset.delCoach;
+      if (!id) return;
+      state.coaches = state.coaches.filter((c) => c.id !== id);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnAddClient").addEventListener("click", () => {
+      const name = document.getElementById("newClientName").value.trim();
+      const coachId = document.getElementById("newClientCoach").value || "c1";
+      if (!name) return;
+      const newId = "cl_" + Date.now();
+      state.clients.push({ id: newId, name, coachId });
+      state.selectedClientId = newId;
+      document.getElementById("newClientName").value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("clientsList").addEventListener("click", (e) => {
+      const id = e.target.dataset.delClient;
+      if (!id) return;
+      state.clients = state.clients.filter((c) => c.id !== id);
+      if (state.selectedClientId === id && state.clients[0]) {
+        state.selectedClientId = state.clients[0].id;
+      }
+      saveState();
+      renderAll();
+    });
+
+    // Cronómetro
+    let timerId = null;
+    let secLeft = 90;
+    const displayEl = document.getElementById("timerDisplay");
+    const labelEl = document.getElementById("timerLabel");
+
+    function paintTimer() {
+      const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
+      const s = String(secLeft % 60).padStart(2, "0");
+      displayEl.textContent = `${m}:${s}`;
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerId);
+      secLeft = seconds;
+      labelEl.textContent = "Descansando...";
+      paintTimer();
+      timerId = setInterval(() => {
+        secLeft -= 1;
+        paintTimer();
+        if (secLeft <= 0) {
+          clearInterval(timerId);
+          secLeft = 0;
+          paintTimer();
+          labelEl.textContent = "¡Listo!";
+        }
+      }, 1000);
+    }
+
+    document.querySelectorAll("[data-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => startTimer(parseInt(btn.dataset.sec, 10)));
+    });
+
+    document.getElementById("btnTimerStop").addEventListener("click", () => {
+      clearInterval(timerId);
+      secLeft = 90;
+      paintTimer();
+      labelEl.textContent = "Detenido";
+    });
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      onAuthStateChanged(auth, (u) => {
+        currentUid = u ? u.uid : null;
+        document.getElementById("syncStatus").textContent = u
+          ? `Conectado a Firebase (${firebaseConfig.projectId}) · Local bh2: activo`
+          : "Modo local bh2: activo";
+      });
+      signInAnonymously(auth).catch(() => {});
+    } catch (_) {
+      document.getElementById("syncStatus").textContent = "Modo local bh2: activo";
+    }
+
+    paintTimer();
+    renderAll();
+  </script>
+</body>
+</html>
