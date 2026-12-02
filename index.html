@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Blue Horse Gym 2" />
   <title>Blue Horse Gym 2</title>
-  <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2300a2e8'/%3E%3Ccircle cx='64' cy='64' r='50' fill='%230f1115'/%3E%3Ctext x='64' y='74' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='%2300a2e8' text-anchor='middle'%3EBHG%3C/text%3E%3C/svg%3E" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2300a2e8'/%3E%3Ccircle cx='64' cy='64' r='50' fill='%230f1115'/%3E%3Ctext x='64' y='74' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='%2300a2e8' text-anchor='middle'%3EBHG%3C/text%3E%3C/svg%3E" />
+  <link id="appIcon" rel="icon" type="image/jpeg" href="logo-gym.jpg" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="logo-gym.jpg" />
   <style>
     :root {
       --bg: #0f1115;
@@ -63,22 +63,24 @@
     }
 
     .gym-logo {
-      width: 48px;
-      height: 48px;
+      width: 56px;
+      height: 56px;
       border-radius: 14px;
       background: #0f1115;
-      border: 2px solid rgba(255, 255, 255, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
       overflow: hidden;
     }
 
-    .gym-logo svg {
-      width: 34px;
-      height: 34px;
+    .gym-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand h1 {
@@ -270,11 +272,6 @@
       color: #07130b;
     }
 
-    .btn-warn {
-      background: var(--warn);
-      color: #161002;
-    }
-
     .btn-sm {
       padding: 6px 10px;
       font-size: 0.8rem;
@@ -396,7 +393,6 @@
       margin-bottom: 8px;
     }
 
-    /* Cuadro compacto de actividad reciente (3-4 líneas visibles con scroll interno) */
     .logs-header {
       display: flex;
       align-items: center;
@@ -487,13 +483,7 @@
     <div class="header-top">
       <div class="brand-wrap">
         <div class="gym-logo" aria-label="Logo Blue Horse Gym">
-          <!-- Logo deportivo estilizado Blue Horse Gym -->
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="29" stroke="#00a2e8" stroke-width="3"/>
-            <path d="M21 44C21 35 24 27 30 22L27 15L35 19C39 19 43 22 44 27L41 31L36 30C34 34 34 39 36 44H21Z" fill="#00a2e8"/>
-            <circle cx="36" cy="23" r="1.8" fill="#0f1115"/>
-            <path d="M16 47H48" stroke="#f3f5f8" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
+          <img src="logo-gym.jpg" alt="Logo Blue Horse Gym" />
         </div>
         <div class="brand">
           <h1>Blue Horse Gym 2</h1>
@@ -515,10 +505,8 @@
   </header>
 
   <main>
-    <!-- ALERTAS AUTOMÁTICAS DE SEGUIMIENTO (MENSUAL Y 2 MESES SIN USO) -->
     <div id="alertsContainer"></div>
 
-    <!-- PESTAÑA 1: ENTRENAR -->
     <section id="tab-entrenar" class="panel active">
       <div class="card">
         <h2>Sesión de entrenamiento</h2>
@@ -545,7 +533,6 @@
       <div id="trainExercisesList"></div>
     </section>
 
-    <!-- PESTAÑA 2: RUTINAS -->
     <section id="tab-rutinas" class="panel">
       <div class="card">
         <h2>Armar rutina por día</h2>
@@ -594,7 +581,6 @@
           </div>
         </div>
 
-        <!-- Campos de Fuerza -->
         <div id="camposFuerza" class="row-3 field">
           <div>
             <label for="ejSeries">Series</label>
@@ -610,7 +596,6 @@
           </div>
         </div>
 
-        <!-- Campos de Aeróbico -->
         <div id="camposAerobico" class="row-2 field" style="display: none;">
           <div>
             <label for="ejTiempo">Tiempo aeróbico (minutos)</label>
@@ -645,7 +630,6 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 3: ADMIN Y PROFES -->
     <section id="tab-admin" class="panel">
       <div class="card">
         <h2>Quién está usando este celular</h2>
@@ -827,7 +811,6 @@
       return state.rutinas[alumnoId][dayNum];
     }
 
-    // Cambio entre Fuerza y Aeróbico en el formulario
     function toggleTipoEjercicioCampos() {
       const tipo = document.getElementById("ejTipo").value;
       document.getElementById("camposFuerza").style.display = tipo === "fuerza" ? "grid" : "none";
@@ -836,7 +819,6 @@
 
     document.getElementById("ejTipo").addEventListener("change", toggleTipoEjercicioCampos);
 
-    // Navegación por pestañas
     document.querySelectorAll("nav.tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
@@ -892,7 +874,6 @@
         const diasDesdeInicio = Math.floor((now - (alu.fechaInicio || now)) / DAY_MS);
         const diasDesdeUltimoMsg = Math.floor((now - (alu.ultimoRecordatorioMensual || 0)) / DAY_MS);
 
-        // Aviso de 2 meses (60 días) sin actividad o sin usar rutina
         if (diasSinUso >= 60) {
           const box = document.createElement("div");
           box.className = "alert-box inactive";
@@ -906,7 +887,6 @@
           `;
           container.appendChild(box);
         } else if (diasDesdeInicio >= 30 && diasDesdeUltimoMsg >= 30) {
-          // Recordatorio mensual (cada 30 días)
           const box = document.createElement("div");
           box.className = "alert-box monthly";
           box.innerHTML = `
@@ -1221,7 +1201,6 @@
         ? `${activeUser.nombre} (${activeUser.rol === "admin" ? "Admin" : "Profe"})`
         : "Admin";
 
-      // Selector de perfil activo
       const userSel = document.getElementById("activeUserSelect");
       userSel.innerHTML = "";
       state.profes.forEach((p) => {
@@ -1232,7 +1211,6 @@
         userSel.appendChild(opt);
       });
 
-      // Solo el administrador puede editar o eliminar profes
       const adminMode = isAdmin();
       document.getElementById("cardGestionProfes").style.display = adminMode ? "block" : "none";
 
@@ -1282,7 +1260,6 @@
         });
       });
 
-      // Lista de alumnos con info de días sin actividad y edición de teléfono
       const alumnosEl = document.getElementById("alumnosAdminList");
       alumnosEl.innerHTML = "";
       const now = Date.now();
@@ -1375,7 +1352,6 @@
       renderAdminTab();
     }
 
-    // Eventos principales
     document.getElementById("activeUserSelect").addEventListener("change", (e) => {
       state.activeUserId = e.target.value;
       saveState();
