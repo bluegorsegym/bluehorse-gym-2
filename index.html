@@ -8,8 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Blue Horse Gym 2" />
   <title>Blue Horse Gym 2</title>
-  <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2300a2e8'/%3E%3Ccircle cx='64' cy='64' r='50' fill='%230f1115'/%3E%3Ctext x='64' y='74' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='%2300a2e8' text-anchor='middle'%3EBHG%3C/text%3E%3C/svg%3E" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2300a2e8'/%3E%3Ccircle cx='64' cy='64' r='50' fill='%230f1115'/%3E%3Ctext x='64' y='74' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='%2300a2e8' text-anchor='middle'%3EBHG%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0f1115;
@@ -48,39 +46,6 @@
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
     }
 
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .gym-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: #0f1115;
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-      overflow: hidden;
-    }
-
-    .gym-logo svg {
-      width: 34px;
-      height: 34px;
-    }
-
     .brand h1 {
       margin: 0;
       font-size: 1.2rem;
@@ -92,19 +57,6 @@
       margin: 2px 0 0;
       font-size: 0.8rem;
       opacity: 0.92;
-    }
-
-    .role-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 17, 21, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #ffffff;
     }
 
     nav.tabs {
@@ -495,26 +447,9 @@
 </head>
 <body>
   <header>
-    <div class="header-top">
-      <div class="brand-wrap">
-        <div class="gym-logo" aria-label="Logo Blue Horse Gym">
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="29" stroke="#00a2e8" stroke-width="3"/>
-            <path d="M21 44C21 35 24 27 30 22L27 15L35 19C39 19 43 22 44 27L41 31L36 30C34 34 34 39 36 44H21Z" fill="#00a2e8"/>
-            <circle cx="36" cy="23" r="1.8" fill="#0f1115"/>
-            <path d="M16 47H48" stroke="#f3f5f8" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="brand">
-          <h1>Blue Horse Gym 2</h1>
-          <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
-        </div>
-      </div>
-
-      <div class="role-badge" id="activeProfileBadge">
-        <span>Perfil:</span>
-        <span id="activeProfileName">Admin</span>
-      </div>
+    <div class="brand">
+      <h1>Blue Horse Gym 2</h1>
+      <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
     </div>
 
     <nav class="tabs" aria-label="Secciones principales">
@@ -1410,9 +1345,6 @@
 
     function renderAdminTab() {
       const activeUser = getActiveUser();
-      document.getElementById("activeProfileName").textContent = activeUser
-        ? `${activeUser.nombre} (${activeUser.rol === "admin" ? "Admin" : "Profe"})`
-        : "Admin";
 
       const userSel = document.getElementById("activeUserSelect");
       userSel.innerHTML = "";
