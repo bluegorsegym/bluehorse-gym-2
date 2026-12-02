@@ -474,9 +474,9 @@
       <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
     </div>
 
-    <nav class="tabs" aria-label="Secciones principales">
-      <button type="button" class="active" data-tab="entrenar">Entrenar</button>
-      <button type="button" data-tab="rutinas">Rutinas</button>
+    <nav class="tabs" id="mainNavTabs" aria-label="Secciones principales">
+      <button type="button" class="active" data-tab="entrenar" id="tabBtnEntrenar">Entrenar</button>
+      <button type="button" data-tab="rutinas" id="tabBtnRutinas">Rutinas</button>
       <button type="button" data-tab="admin" id="tabBtnAdmin">Admin y Profes</button>
     </nav>
   </header>
@@ -538,7 +538,7 @@
           <div class="greeting-sub" id="routineGreetingSub">Seleccioná un alumno para cargar su rutina</div>
         </div>
 
-        <div class="row-2 field">
+        <div class="row-2 field" id="routineFiltersRow">
           <div>
             <label for="routineProfeFilter">Ver alumnos de</label>
             <select id="routineProfeFilter"></select>
@@ -574,6 +574,27 @@
             <button type="button" class="btn btn-secondary" id="btnCopiarRutina">Copiar rutina</button>
           </div>
         </div>
+      </div>
+
+      <!-- CARGAR ALUMNO EN CUENTA DEL PROFE -->
+      <div class="card" id="profeAddAlumnoCard">
+        <h2>Cargar alumno en mi cuenta</h2>
+        <p class="muted">Los alumnos que cargues acá quedan asignados a vos y los ven solo vos y el administrador.</p>
+        <div class="row-3 field">
+          <div>
+            <label for="profeNewAlumnoNombre">Nombre y apellido</label>
+            <input type="text" id="profeNewAlumnoNombre" placeholder="Ej: Sofía López" />
+          </div>
+          <div>
+            <label for="profeNewAlumnoApodo">Apodo / Cómo llamarlo</label>
+            <input type="text" id="profeNewAlumnoApodo" placeholder="Ej: Sofi" />
+          </div>
+          <div>
+            <label for="profeNewAlumnoTel">WhatsApp (opcional)</label>
+            <input type="tel" id="profeNewAlumnoTel" placeholder="549341..." />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="btnProfeAgregarAlumno">Agregar a mis alumnos</button>
       </div>
 
       <!-- PLANTILLAS PERSONALES DEL PROFE / ADMIN -->
@@ -687,16 +708,19 @@
     <section id="tab-admin" class="panel">
       <div class="card">
         <h2>Quién está usando este celular</h2>
-        <p class="muted">Elegí tu perfil (Administrador o Profe). Si sos profe, ves tus alumnos; si sos administrador, podés ver todos juntos o filtrar por profe.</p>
+        <p class="muted">Elegí tu perfil (Administrador o Profe) o usá el enlace directo de cada rol.</p>
         <div class="field">
           <label for="activeUserSelect">Perfil activo</label>
           <select id="activeUserSelect"></select>
+        </div>
+        <div class="alert-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAdminLink">Copiar link completo de Admin</button>
         </div>
       </div>
 
       <div class="card" id="cardGestionProfes">
         <h2>Profes / Coaches (Control de Administrador)</h2>
-        <p class="muted">Agregá todos los profes que necesites, mandales por WhatsApp su link de acceso directo y asignales alumnos.</p>
+        <p class="muted">Agregá todos los profes que necesites, mandales por WhatsApp su link de profe (solo rutinas y sus alumnos) y asignales alumnos.</p>
         <div class="row-2 field">
           <input type="text" id="nuevoProfeNombre" placeholder="Nombre del profe (Ej: Lucas)" />
           <button type="button" class="btn btn-primary" id="btnAgregarProfe">Agregar profe</button>
@@ -768,7 +792,7 @@
 
   <script type="module">
     const STORAGE_KEYS = {
-      state: "bh2:state_v5",
+      state: "bh2:state_v6",
       logs: "bh2_logs"
     };
 
@@ -817,7 +841,7 @@
       activeUserId: "admin-1",
       filterProfeId: "ALL",
       searchQuery: "",
-      studentPortalMode: false,
+      appRoleMode: "admin",
       rutinas: {
         "alu-2": {
           1: {
@@ -890,30 +914,41 @@
         state.selectedDay = diaParam;
       }
 
-      if (profeParam) {
-        const foundProfe = state.profes.find((p) => p.id === profeParam);
-        if (foundProfe) {
-          state.activeUserId = foundProfe.id;
-          state.studentPortalMode = false;
-          if (foundProfe.rol !== "admin") {
-            state.filterProfeId = foundProfe.id;
-          }
-        }
-      }
-
       if (alumnoParam) {
         const foundAlumno = state.alumnos.find((a) => a.id === alumnoParam);
         if (foundAlumno) {
           state.selectedAlumnoId = foundAlumno.id;
-          state.studentPortalMode = !profeParam;
+          state.appRoleMode = "alumno";
+          return;
         }
       }
+
+      if (profeParam) {
+        const foundProfe = state.profes.find((p) => p.id === profeParam);
+        if (foundProfe) {
+          state.activeUserId = foundProfe.id;
+          state.appRoleMode = foundProfe.rol === "admin" ? "admin" : "profe";
+          if (foundProfe.rol !== "admin") {
+            state.filterProfeId = foundProfe.id;
+          }
+          return;
+        }
+      }
+
+      const active = state.profes.find((p) => p.id === state.activeUserId) || state.profes[0];
+      state.appRoleMode = active?.rol === "admin" ? "admin" : "profe";
     }
 
     applyUrlParams();
 
     function getBaseAppUrl() {
       return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function getAdminFullUrl() {
+      const url = new URL(getBaseAppUrl());
+      url.searchParams.set("profe", "admin-1");
+      return url.toString();
     }
 
     function getProfeInviteUrl(profeId) {
@@ -933,8 +968,16 @@
       return state.profes.find((p) => p.id === state.activeUserId) || state.profes[0];
     }
 
+    function isAlumnoMode() {
+      return state.appRoleMode === "alumno";
+    }
+
+    function isProfeMode() {
+      return state.appRoleMode === "profe";
+    }
+
     function isAdmin() {
-      return !state.studentPortalMode && getActiveUser()?.rol === "admin";
+      return state.appRoleMode === "admin";
     }
 
     function getProfeName(profeId) {
@@ -994,7 +1037,7 @@
     }
 
     function getVisibleAlumnos() {
-      if (state.studentPortalMode && state.selectedAlumnoId) {
+      if (isAlumnoMode() && state.selectedAlumnoId) {
         const single = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
         return single ? [single] : [];
       }
@@ -1019,6 +1062,47 @@
       });
     }
 
+    function syncRoleNavigation() {
+      const nav = document.getElementById("mainNavTabs");
+      const btnEntrenar = document.getElementById("tabBtnEntrenar");
+      const btnRutinas = document.getElementById("tabBtnRutinas");
+      const btnAdmin = document.getElementById("tabBtnAdmin");
+      const subtitle = document.getElementById("headerSubtitle");
+
+      if (isAlumnoMode()) {
+        nav.style.gridTemplateColumns = "1fr";
+        btnEntrenar.style.display = "block";
+        btnRutinas.style.display = "none";
+        btnAdmin.style.display = "none";
+        subtitle.textContent = "Mi entrenamiento";
+        activateTab("entrenar", false);
+      } else if (isProfeMode()) {
+        const prof = getActiveUser();
+        nav.style.gridTemplateColumns = "1fr";
+        btnEntrenar.style.display = "none";
+        btnRutinas.style.display = "block";
+        btnAdmin.style.display = "none";
+        subtitle.textContent = `Espacio Profe · ${prof?.nombre || "Profe"}`;
+        activateTab("rutinas", false);
+      } else {
+        nav.style.gridTemplateColumns = "repeat(3, 1fr)";
+        btnEntrenar.style.display = "block";
+        btnRutinas.style.display = "block";
+        btnAdmin.style.display = "block";
+        subtitle.textContent = "Administración general · Todos los profes y alumnos";
+      }
+    }
+
+    function activateTab(target, shouldRender = true) {
+      document.querySelectorAll("nav.tabs button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === target);
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `tab-${target}`);
+      });
+      if (shouldRender) renderAll();
+    }
+
     function toggleTipoEjercicioCampos() {
       const tipo = document.getElementById("ejTipo").value;
       document.getElementById("camposFuerza").style.display = tipo === "fuerza" ? "grid" : "none";
@@ -1029,12 +1113,7 @@
 
     document.querySelectorAll("nav.tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        document.getElementById(`tab-${target}`).classList.add("active");
-        renderAll();
+        activateTab(btn.dataset.tab, true);
       });
     });
 
@@ -1064,9 +1143,9 @@
       }
 
       lines.push(``);
-      lines.push(`Abrí tu app en Chrome para marcar series y ver videos:`);
+      lines.push(`Abrí tu app en Chrome para entrenar y marcar series:`);
       lines.push(appLink);
-      lines.push(`Tip: en Chrome tocá el menú (⋮) o Compartir > "Agregar a pantalla de inicio" para tenerla como app.`);
+      lines.push(`En Chrome tocá el menú (⋮) o Compartir > "Agregar a pantalla de inicio" para tenerla como app.`);
 
       return lines.join("\n");
     }
@@ -1083,7 +1162,7 @@
     function renderAlerts() {
       const container = document.getElementById("alertsContainer");
       container.innerHTML = "";
-      if (state.studentPortalMode) return;
+      if (isAlumnoMode()) return;
 
       const now = Date.now();
       const scopeAlumnos = getVisibleAlumnos();
@@ -1220,7 +1299,7 @@
           const ownCount = state.alumnos.filter((a) => a.profeId === activeUser.id).length;
           const opt = document.createElement("option");
           opt.value = activeUser.id;
-          opt.textContent = `Mis alumnos · ${activeUser.nombre} (${ownCount})`;
+          opt.textContent = `Mis alumnos (${ownCount})`;
           opt.selected = true;
           sel.appendChild(opt);
           sel.disabled = true;
@@ -1246,9 +1325,11 @@
       document.getElementById("trainAlumnoCount").textContent = String(visible.length);
       document.getElementById("routineAlumnoCount").textContent = String(visible.length);
 
-      document.getElementById("trainFiltersRow").style.display = state.studentPortalMode ? "none" : "grid";
-      document.getElementById("trainAlumnoSelectWrap").style.display = state.studentPortalMode ? "none" : "block";
-      document.getElementById("tabBtnAdmin").style.display = state.studentPortalMode ? "none" : "block";
+      document.getElementById("trainFiltersRow").style.display = isAlumnoMode() ? "none" : "grid";
+      document.getElementById("trainAlumnoSelectWrap").style.display = isAlumnoMode() ? "none" : "block";
+      document.getElementById("btnShareTrainWhatsapp").style.display = isAlumnoMode() ? "none" : "inline-flex";
+      document.getElementById("routineFiltersRow").style.display = isProfeMode() ? "none" : "grid";
+      document.getElementById("profeAddAlumnoCard").style.display = isProfeMode() ? "block" : "none";
 
       const selects = [
         document.getElementById("trainAlumnoSelect"),
@@ -1260,7 +1341,7 @@
         if (!visible.length) {
           const opt = document.createElement("option");
           opt.value = "";
-          opt.textContent = "No hay alumnos con ese filtro";
+          opt.textContent = "No hay alumnos cargados todavía";
           sel.appendChild(opt);
           return;
         }
@@ -1275,9 +1356,13 @@
         });
       });
 
+      const copyPool = isProfeMode()
+        ? state.alumnos.filter((a) => a.profeId === getActiveUser()?.id && a.id !== state.selectedAlumnoId)
+        : state.alumnos.filter((a) => a.id !== state.selectedAlumnoId);
+
       const copySel = document.getElementById("copyFromAlumnoSelect");
       copySel.innerHTML = "";
-      state.alumnos.filter((a) => a.id !== state.selectedAlumnoId).forEach((a) => {
+      copyPool.forEach((a) => {
         const opt = document.createElement("option");
         opt.value = a.id;
         opt.textContent = `${getSaludoNombre(a)} · ${a.nombre}`;
@@ -1287,18 +1372,21 @@
       const currentAlumno = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
       if (currentAlumno) {
         const saludo = getSaludoNombre(currentAlumno);
-        const sub = state.studentPortalMode
+        const trainSub = isAlumnoMode()
           ? `Blue Horse Gym · Día ${state.selectedDay}`
           : `Ficha: ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
+        const routineSub = isProfeMode()
+          ? `Alumno: ${currentAlumno.nombre}`
+          : `Armando rutina para ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
         document.getElementById("trainGreetingHola").textContent = `¡Hola ${saludo}!`;
-        document.getElementById("trainGreetingSub").textContent = sub;
+        document.getElementById("trainGreetingSub").textContent = trainSub;
         document.getElementById("routineGreetingHola").textContent = `¡Hola ${saludo}!`;
-        document.getElementById("routineGreetingSub").textContent = `Armando rutina para ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
+        document.getElementById("routineGreetingSub").textContent = routineSub;
       } else {
         document.getElementById("trainGreetingHola").textContent = "¡Hola!";
         document.getElementById("trainGreetingSub").textContent = "Seleccioná o cargá un alumno";
         document.getElementById("routineGreetingHola").textContent = "¡Hola!";
-        document.getElementById("routineGreetingSub").textContent = "Seleccioná o cargá un alumno";
+        document.getElementById("routineGreetingSub").textContent = "Cargá o seleccioná un alumno";
       }
     }
 
@@ -1448,12 +1536,13 @@
     }
 
     function renderRutinasTab() {
+      if (isAlumnoMode()) return;
       renderDaysBar("routineDaysBar");
       renderTemplatesBox();
 
       if (!state.selectedAlumnoId) {
         document.getElementById("routineDayNameInput").value = "";
-        document.getElementById("routineExercisesList").innerHTML = `<p class="muted">Seleccioná un alumno para ver o armar su rutina.</p>`;
+        document.getElementById("routineExercisesList").innerHTML = `<p class="muted">Cargá o seleccioná un alumno para ver o armar su rutina.</p>`;
         return;
       }
 
@@ -1528,6 +1617,7 @@
     }
 
     function renderEntrenarTab() {
+      if (isProfeMode()) return;
       renderDaysBar("trainDaysBar");
       const container = document.getElementById("trainExercisesList");
       container.innerHTML = "";
@@ -1547,7 +1637,7 @@
       if (!state.sesionCompletada[sessionKey]) state.sesionCompletada[sessionKey] = {};
 
       if (!dayData.ejercicios.length) {
-        container.innerHTML = `<div class="card"><p class="muted">No hay ejercicios cargados en este día. Podés armarlos desde <strong>Rutinas</strong>.</p></div>`;
+        container.innerHTML = `<div class="card"><p class="muted">Todavía no hay ejercicios cargados en este día.</p></div>`;
         return;
       }
 
@@ -1625,6 +1715,7 @@
     }
 
     function renderAdminTab() {
+      if (!isAdmin()) return;
       const activeUser = getActiveUser();
 
       const userSel = document.getElementById("activeUserSelect");
@@ -1636,10 +1727,6 @@
         if (p.id === state.activeUserId) opt.selected = true;
         userSel.appendChild(opt);
       });
-
-      const adminMode = isAdmin();
-      document.getElementById("cardGestionProfes").style.display = adminMode ? "block" : "none";
-      document.getElementById("nuevoAlumnoProfeWrap").style.display = adminMode ? "block" : "none";
 
       const nuevoProfeSel = document.getElementById("nuevoAlumnoProfeSelect");
       nuevoProfeSel.innerHTML = "";
@@ -1663,7 +1750,7 @@
         row.innerHTML = `
           <div>
             <strong>${escapeHtml(p.nombre)}</strong>
-            <div class="muted">${p.rol === "admin" ? "Administrador (ve todo)" : "Profe / Coach (ve solo sus alumnos)"} · ${cantAlumnos} alumno(s)</div>
+            <div class="muted">${p.rol === "admin" ? "Administrador (ve todo)" : "Profe (solo rutinas y sus alumnos)"} · ${cantAlumnos} alumno(s)</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${p.rol !== "admin" ? `<button type="button" class="btn btn-success btn-sm" data-inv-prof="${p.id}">Invitar WhatsApp</button>` : ""}
@@ -1681,7 +1768,7 @@
           const link = getProfeInviteUrl(prof.id);
           const msg = [
             `¡Hola *${prof.nombre}*! Te invitamos a *Blue Horse Gym 2*.`,
-            `Entrá desde este enlace directo a tu espacio de profe para ver tus alumnos, usar tus plantillas y armar/enviar rutinas:`,
+            `Entrá desde este enlace directo a tu espacio de profe para cargar tus alumnos, usar tus plantillas y armar/enviar rutinas:`,
             link,
             `Tip: abrilo en Chrome y tocá "Agregar a pantalla de inicio" para tener tu acceso directo.`
           ].join("\n");
@@ -1738,13 +1825,10 @@
           const diasInactivo = Math.floor((now - (a.ultimaActividad || a.fechaInicio || now)) / DAY_MS);
           const saludo = getSaludoNombre(a);
 
-          let profeControlHtml = `<span class="muted">Profe: ${escapeHtml(getProfeName(a.profeId))}</span>`;
-          if (adminMode) {
-            const opts = state.profes.map((p) =>
-              `<option value="${p.id}" ${p.id === a.profeId ? "selected" : ""}>${escapeHtml(p.nombre)}</option>`
-            ).join("");
-            profeControlHtml = `<select data-assign-profe="${a.id}" style="width:auto; padding:5px 8px; font-size:0.8rem;">${opts}</select>`;
-          }
+          const opts = state.profes.map((p) =>
+            `<option value="${p.id}" ${p.id === a.profeId ? "selected" : ""}>${escapeHtml(p.nombre)}</option>`
+          ).join("");
+          const profeControlHtml = `<select data-assign-profe="${a.id}" style="width:auto; padding:5px 8px; font-size:0.8rem;">${opts}</select>`;
 
           const row = document.createElement("div");
           row.className = "list-row";
@@ -1854,6 +1938,7 @@
     }
 
     function renderAll() {
+      syncRoleNavigation();
       syncProfeFilterSelects();
       renderAlerts();
       renderAlumnoSelects();
@@ -1861,6 +1946,16 @@
       renderRutinasTab();
       renderAdminTab();
     }
+
+    document.getElementById("btnCopyAdminLink").addEventListener("click", async () => {
+      const link = getAdminFullUrl();
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Link de administrador copiado");
+      } catch {
+        showToast(link);
+      }
+    });
 
     function handleProfeFilterChange(val) {
       state.filterProfeId = val;
@@ -1887,8 +1982,9 @@
     document.getElementById("adminSearchInput").addEventListener("input", (e) => handleSearchChange(e.target.value));
 
     document.getElementById("activeUserSelect").addEventListener("change", (e) => {
-      state.studentPortalMode = false;
       state.activeUserId = e.target.value;
+      const chosen = state.profes.find((p) => p.id === e.target.value);
+      state.appRoleMode = chosen?.rol === "admin" ? "admin" : "profe";
       if (!isAdmin()) {
         state.filterProfeId = e.target.value;
       }
@@ -2134,7 +2230,7 @@
       }
 
       if (!state.selectedAlumnoId) {
-        showToast("Seleccioná un alumno primero");
+        showToast("Seleccioná o cargá un alumno primero");
         return;
       }
 
@@ -2192,6 +2288,41 @@
       if (alu) touchAlumnoActivity(alu.id);
       saveState(`Guardó sesión de ${alu ? alu.nombre : "Alumno"} (Día ${state.selectedDay})`);
       showToast("Sesión guardada");
+      renderAll();
+    });
+
+    document.getElementById("btnProfeAgregarAlumno").addEventListener("click", () => {
+      const inputNombre = document.getElementById("profeNewAlumnoNombre");
+      const inputApodo = document.getElementById("profeNewAlumnoApodo");
+      const inputTel = document.getElementById("profeNewAlumnoTel");
+
+      const nombre = inputNombre.value.trim();
+      if (!nombre) {
+        showToast("Escribí el nombre del alumno");
+        return;
+      }
+
+      const ownerId = getActiveUser()?.id || "prof-1";
+      const apodo = inputApodo.value.trim();
+
+      const nuevo = {
+        id: "alu-" + Date.now(),
+        nombre,
+        apodo,
+        telefono: inputTel.value.trim(),
+        profeId: ownerId,
+        fechaInicio: Date.now(),
+        ultimaActividad: Date.now(),
+        ultimoRecordatorioMensual: 0
+      };
+
+      state.alumnos.push(nuevo);
+      state.selectedAlumnoId = nuevo.id;
+      inputNombre.value = "";
+      inputApodo.value = "";
+      inputTel.value = "";
+      saveState(`Cargó alumno "${nombre}"${apodo ? ` ("${apodo}")` : ""} en su cuenta`);
+      showToast("Alumno cargado en tu cuenta");
       renderAll();
     });
 
