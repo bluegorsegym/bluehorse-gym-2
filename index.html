@@ -120,11 +120,20 @@
       background: rgba(0, 162, 232, 0.14);
       border: 1px solid rgba(0, 162, 232, 0.45);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       margin-bottom: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
+    }
+
+    .greeting-hola {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .greeting-sub {
+      font-size: 0.82rem;
       color: #bae6fd;
+      margin-top: 2px;
     }
 
     label {
@@ -430,9 +439,22 @@
     a.video-link {
       color: #38bdf8;
       font-size: 0.84rem;
+      font-weight: 600;
       text-decoration: none;
       display: inline-block;
-      margin-top: 4px;
+      margin-top: 6px;
+    }
+
+    a.video-link:hover {
+      text-decoration: underline;
+    }
+
+    .template-preview-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
 
     @media (max-width: 520px) {
@@ -467,9 +489,12 @@
       <div class="card">
         <h2>Sesión de entrenamiento</h2>
 
-        <div class="greeting-banner" id="trainGreetingBanner">¡Hola! Seleccioná un alumno</div>
+        <div class="greeting-banner">
+          <div class="greeting-hola" id="trainGreetingHola">¡Hola!</div>
+          <div class="greeting-sub" id="trainGreetingSub">Seleccioná un alumno para comenzar</div>
+        </div>
 
-        <div class="row-2 field">
+        <div class="row-2 field" id="trainFiltersRow">
           <div>
             <label for="trainProfeFilter">Ver alumnos de</label>
             <select id="trainProfeFilter"></select>
@@ -480,7 +505,7 @@
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" id="trainAlumnoSelectWrap">
           <label for="trainAlumnoSelect">Alumno (<span id="trainAlumnoCount">0</span> disponibles)</label>
           <select id="trainAlumnoSelect"></select>
         </div>
@@ -508,7 +533,10 @@
       <div class="card">
         <h2>Armar rutina por día</h2>
 
-        <div class="greeting-banner" id="routineGreetingBanner">¡Hola! Seleccioná un alumno</div>
+        <div class="greeting-banner">
+          <div class="greeting-hola" id="routineGreetingHola">¡Hola!</div>
+          <div class="greeting-sub" id="routineGreetingSub">Seleccioná un alumno para cargar su rutina</div>
+        </div>
 
         <div class="row-2 field">
           <div>
@@ -548,8 +576,49 @@
         </div>
       </div>
 
+      <!-- PLANTILLAS PERSONALES DEL PROFE / ADMIN -->
+      <div class="card">
+        <h2>Mis plantillas personales de entrenamiento</h2>
+        <p class="muted">Guardá tus plantillas base, aplicá una al alumno en el día seleccionado y después editá cualquier ejercicio, serie o repetición a medida.</p>
+
+        <div class="row-2 field">
+          <div>
+            <label for="templateSelect">Elegir plantilla</label>
+            <select id="templateSelect"></select>
+          </div>
+          <div>
+            <label for="saveDayAsTemplateName">O guardar este día como plantilla nueva</label>
+            <input type="text" id="saveDayAsTemplateName" placeholder="Ej: Base Fuerza Tren Superior" />
+          </div>
+        </div>
+
+        <div class="row-2 field">
+          <button type="button" class="btn btn-primary btn-full" id="btnApplyTemplateToAlumno">Cargar plantilla al alumno</button>
+          <button type="button" class="btn btn-secondary btn-full" id="btnSaveCurrentDayAsTemplate">Guardar día como plantilla</button>
+        </div>
+
+        <div class="template-preview-box" id="templatePreviewBox"></div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="newTemplateTitleInput">Crear plantilla vacía nueva</label>
+          <div class="row-2">
+            <input type="text" id="newTemplateTitleInput" placeholder="Nombre de la plantilla (Ej: Adaptación 4 días)" />
+            <button type="button" class="btn btn-secondary" id="btnCreateEmptyTemplate">Crear plantilla</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORMULARIO DE EJERCICIO (RUTINA DEL ALUMNO O PLANTILLA) -->
       <div class="card">
         <h3 id="formEjercicioTitulo">Agregar ejercicio a la rutina</h3>
+
+        <div class="field">
+          <label for="ejDestino">Dónde guardar el ejercicio</label>
+          <select id="ejDestino">
+            <option value="alumno">Rutina del alumno (día actual)</option>
+            <option value="plantilla">Plantilla seleccionada arriba</option>
+          </select>
+        </div>
 
         <div class="row-2 field">
           <div>
@@ -597,8 +666,8 @@
             <input type="text" id="ejEsfuerzo" placeholder="Ej: RIR 1-2 / Sin impacto" />
           </div>
           <div>
-            <label for="ejVideo">Enlace de video (opcional)</label>
-            <input type="url" id="ejVideo" placeholder="https://youtube.com/..." />
+            <label for="ejVideo">Enlace de YouTube / video (opcional)</label>
+            <input type="url" id="ejVideo" placeholder="https://youtube.com/watch?v=... o https://youtu.be/..." />
           </div>
         </div>
 
@@ -609,7 +678,7 @@
       </div>
 
       <div class="card">
-        <h3>Ejercicios del día</h3>
+        <h3>Ejercicios del día del alumno</h3>
         <div id="routineExercisesList"></div>
       </div>
     </section>
@@ -627,7 +696,7 @@
 
       <div class="card" id="cardGestionProfes">
         <h2>Profes / Coaches (Control de Administrador)</h2>
-        <p class="muted">Agregá todos los profes que necesites, editá nombres o quitá profes.</p>
+        <p class="muted">Agregá todos los profes que necesites, mandales por WhatsApp su link de acceso directo y asignales alumnos.</p>
         <div class="row-2 field">
           <input type="text" id="nuevoProfeNombre" placeholder="Nombre del profe (Ej: Lucas)" />
           <button type="button" class="btn btn-primary" id="btnAgregarProfe">Agregar profe</button>
@@ -640,11 +709,11 @@
         <div class="row-3 field">
           <div>
             <label for="nuevoAlumnoNombre">Nombre y apellido</label>
-            <input type="text" id="nuevoAlumnoNombre" placeholder="Ej: Juan Pérez" />
+            <input type="text" id="nuevoAlumnoNombre" placeholder="Ej: Nicolás Gómez" />
           </div>
           <div>
-            <label for="nuevoAlumnoApodo">Apodo (para saludo)</label>
-            <input type="text" id="nuevoAlumnoApodo" placeholder="Ej: Juani" />
+            <label for="nuevoAlumnoApodo">Apodo / Cómo llamarlo</label>
+            <input type="text" id="nuevoAlumnoApodo" placeholder="Ej: Nico" />
           </div>
           <div>
             <label for="nuevoAlumnoTel">WhatsApp (opcional)</label>
@@ -699,7 +768,7 @@
 
   <script type="module">
     const STORAGE_KEYS = {
-      state: "bh2:state_v4",
+      state: "bh2:state_v5",
       logs: "bh2_logs"
     };
 
@@ -710,8 +779,8 @@
       alumnos: [
         {
           id: "alu-1",
-          nombre: "Alumno Demo 1",
-          apodo: "Demo 1",
+          nombre: "Nicolás Gómez",
+          apodo: "Nico",
           telefono: "",
           profeId: "admin-1",
           fechaInicio: nowTs - 10 * DAY_MS,
@@ -720,8 +789,8 @@
         },
         {
           id: "alu-2",
-          nombre: "Alumno Demo 2",
-          apodo: "Demo 2",
+          nombre: "Guillermo Pérez",
+          apodo: "Guille",
           telefono: "",
           profeId: "prof-1",
           fechaInicio: nowTs - 32 * DAY_MS,
@@ -733,9 +802,22 @@
         { id: "admin-1", nombre: "Guillermo Gori", rol: "admin" },
         { id: "prof-1", nombre: "Profe 1", rol: "profe" }
       ],
+      plantillas: [
+        {
+          id: "tpl-1",
+          ownerId: "prof-1",
+          titulo: "Base Fuerza - Full Body",
+          ejercicios: [
+            { id: "tplej-1", tipo: "fuerza", nombre: "Prensa 45°", series: 3, reps: "8-12", descanso: "90s", esfuerzo: "RIR 1-2", video: "" },
+            { id: "tplej-2", tipo: "fuerza", nombre: "Remo en máquina", series: 3, reps: "10-12", descanso: "90s", esfuerzo: "RIR 1-2", video: "" },
+            { id: "tplej-3", tipo: "aerobico", nombre: "Cinta inclinada", tiempo: "20 min", intensidad: "5 km/h · Inc. 3%", esfuerzo: "Moderado", video: "" }
+          ]
+        }
+      ],
       activeUserId: "admin-1",
       filterProfeId: "ALL",
       searchQuery: "",
+      studentPortalMode: false,
       rutinas: {
         "alu-2": {
           1: {
@@ -750,8 +832,10 @@
       },
       sesionCompletada: {},
       selectedAlumnoId: "alu-1",
+      selectedTemplateId: "tpl-1",
       selectedDay: 1,
-      editingExerciseId: null
+      editingExerciseId: null,
+      editingScope: "alumno"
     };
 
     function loadLogs() {
@@ -785,6 +869,7 @@
           ...parsed,
           alumnos: Array.isArray(parsed.alumnos) && parsed.alumnos.length ? parsed.alumnos : structuredClone(DEFAULT_STATE.alumnos),
           profes: Array.isArray(parsed.profes) && parsed.profes.length ? parsed.profes : structuredClone(DEFAULT_STATE.profes),
+          plantillas: Array.isArray(parsed.plantillas) ? parsed.plantillas : structuredClone(DEFAULT_STATE.plantillas),
           rutinas: parsed.rutinas || {},
           sesionCompletada: parsed.sesionCompletada || {}
         };
@@ -795,12 +880,61 @@
 
     let state = loadState();
 
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const profeParam = params.get("profe");
+      const alumnoParam = params.get("alumno");
+      const diaParam = Number(params.get("dia"));
+
+      if (diaParam >= 1 && diaParam <= 6) {
+        state.selectedDay = diaParam;
+      }
+
+      if (profeParam) {
+        const foundProfe = state.profes.find((p) => p.id === profeParam);
+        if (foundProfe) {
+          state.activeUserId = foundProfe.id;
+          state.studentPortalMode = false;
+          if (foundProfe.rol !== "admin") {
+            state.filterProfeId = foundProfe.id;
+          }
+        }
+      }
+
+      if (alumnoParam) {
+        const foundAlumno = state.alumnos.find((a) => a.id === alumnoParam);
+        if (foundAlumno) {
+          state.selectedAlumnoId = foundAlumno.id;
+          state.studentPortalMode = !profeParam;
+        }
+      }
+    }
+
+    applyUrlParams();
+
+    function getBaseAppUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function getProfeInviteUrl(profeId) {
+      const url = new URL(getBaseAppUrl());
+      url.searchParams.set("profe", profeId);
+      return url.toString();
+    }
+
+    function getAlumnoAppUrl(alumnoId, dayNum) {
+      const url = new URL(getBaseAppUrl());
+      url.searchParams.set("alumno", alumnoId);
+      if (dayNum) url.searchParams.set("dia", String(dayNum));
+      return url.toString();
+    }
+
     function getActiveUser() {
       return state.profes.find((p) => p.id === state.activeUserId) || state.profes[0];
     }
 
     function isAdmin() {
-      return getActiveUser()?.rol === "admin";
+      return !state.studentPortalMode && getActiveUser()?.rol === "admin";
     }
 
     function getProfeName(profeId) {
@@ -808,8 +942,10 @@
     }
 
     function getSaludoNombre(alumno) {
-      if (!alumno) return "Alumno";
-      return (alumno.apodo && alumno.apodo.trim()) ? alumno.apodo.trim() : alumno.nombre;
+      if (!alumno) return "";
+      if (alumno.apodo && alumno.apodo.trim()) return alumno.apodo.trim();
+      const firstWord = String(alumno.nombre || "").trim().split(/\s+/)[0];
+      return firstWord || "Alumno";
     }
 
     function saveState(logMessage = "") {
@@ -846,7 +982,23 @@
       return state.rutinas[alumnoId][dayNum];
     }
 
+    function getAvailableTemplates() {
+      const activeUser = getActiveUser();
+      if (isAdmin()) return state.plantillas;
+      return state.plantillas.filter((t) => t.ownerId === activeUser.id);
+    }
+
+    function getSelectedTemplate() {
+      const list = getAvailableTemplates();
+      return list.find((t) => t.id === state.selectedTemplateId) || list[0] || null;
+    }
+
     function getVisibleAlumnos() {
+      if (state.studentPortalMode && state.selectedAlumnoId) {
+        const single = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+        return single ? [single] : [];
+      }
+
       const activeUser = getActiveUser();
       const q = (state.searchQuery || "").trim().toLowerCase();
 
@@ -889,6 +1041,8 @@
     function buildRoutineShareText(alumno, dayNum) {
       const dayData = ensureDayData(alumno.id, dayNum);
       const saludo = getSaludoNombre(alumno);
+      const appLink = getAlumnoAppUrl(alumno.id, dayNum);
+
       const lines = [
         `*BLUE HORSE GYM*`,
         `¡Hola *${saludo}*! Acá tenés tu rutina:`,
@@ -905,9 +1059,14 @@
           } else {
             lines.push(`${i + 1}. *${ej.nombre}* — ${ej.series} series x ${ej.reps} reps · Descanso ${ej.descanso}${ej.esfuerzo ? ` · ${ej.esfuerzo}` : ""}`);
           }
-          if (ej.video) lines.push(`   Video: ${ej.video}`);
+          if (ej.video) lines.push(`   YouTube: ${ej.video}`);
         });
       }
+
+      lines.push(``);
+      lines.push(`Abrí tu app en Chrome para marcar series y ver videos:`);
+      lines.push(appLink);
+      lines.push(`Tip: en Chrome tocá el menú (⋮) o Compartir > "Agregar a pantalla de inicio" para tenerla como app.`);
 
       return lines.join("\n");
     }
@@ -924,6 +1083,8 @@
     function renderAlerts() {
       const container = document.getElementById("alertsContainer");
       container.innerHTML = "";
+      if (state.studentPortalMode) return;
+
       const now = Date.now();
       const scopeAlumnos = getVisibleAlumnos();
 
@@ -937,7 +1098,7 @@
           const box = document.createElement("div");
           box.className = "alert-box inactive";
           box.innerHTML = `
-            <div class="alert-title">Aviso de baja: ${escapeHtml(alu.nombre)} (${escapeHtml(saludo)}) lleva ${diasSinUso} días sin actividad</div>
+            <div class="alert-title">Aviso de baja: ${escapeHtml(saludo)} lleva ${diasSinUso} días sin actividad</div>
             <div class="muted">La rutina no registra movimientos hace 2 meses o más. Podés contactarlo o darle de baja.</div>
             <div class="alert-actions">
               <button type="button" class="btn btn-secondary btn-sm" data-wa-baja="${alu.id}">Escribir por WhatsApp</button>
@@ -949,7 +1110,7 @@
           const box = document.createElement("div");
           box.className = "alert-box monthly";
           box.innerHTML = `
-            <div class="alert-title">Control mensual: ${escapeHtml(saludo)} (${escapeHtml(alu.nombre)}) cumplió un mes de rutina</div>
+            <div class="alert-title">Control mensual: ${escapeHtml(saludo)} cumplió un mes de rutina</div>
             <div class="muted">Mensaje listo: "Hola ${escapeHtml(saludo)}, ¿cómo te venís sintiendo este mes con la rutina? Contame cómo andás de energía y sensaciones así lo ajustamos."</div>
             <div class="alert-actions">
               <button type="button" class="btn btn-primary btn-sm" data-wa-mes="${alu.id}">Enviar mensaje por WhatsApp</button>
@@ -1085,6 +1246,10 @@
       document.getElementById("trainAlumnoCount").textContent = String(visible.length);
       document.getElementById("routineAlumnoCount").textContent = String(visible.length);
 
+      document.getElementById("trainFiltersRow").style.display = state.studentPortalMode ? "none" : "grid";
+      document.getElementById("trainAlumnoSelectWrap").style.display = state.studentPortalMode ? "none" : "block";
+      document.getElementById("tabBtnAdmin").style.display = state.studentPortalMode ? "none" : "block";
+
       const selects = [
         document.getElementById("trainAlumnoSelect"),
         document.getElementById("routineAlumnoSelect")
@@ -1102,9 +1267,9 @@
         visible.forEach((a) => {
           const opt = document.createElement("option");
           opt.value = a.id;
-          const etiquetaApodo = a.apodo ? `"${a.apodo}"` : "";
+          const saludo = getSaludoNombre(a);
           const etiquetaProfe = isAdmin() ? ` · ${getProfeName(a.profeId)}` : "";
-          opt.textContent = `${a.nombre} ${etiquetaApodo}${etiquetaProfe}`.trim();
+          opt.textContent = `${saludo} (${a.nombre})${etiquetaProfe}`;
           if (a.id === state.selectedAlumnoId) opt.selected = true;
           sel.appendChild(opt);
         });
@@ -1115,22 +1280,124 @@
       state.alumnos.filter((a) => a.id !== state.selectedAlumnoId).forEach((a) => {
         const opt = document.createElement("option");
         opt.value = a.id;
-        opt.textContent = `${a.nombre}${a.apodo ? ` ("${a.apodo}")` : ""}`;
+        opt.textContent = `${getSaludoNombre(a)} · ${a.nombre}`;
         copySel.appendChild(opt);
       });
 
       const currentAlumno = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
-      const saludoTxt = currentAlumno
-        ? `¡Hola ${getSaludoNombre(currentAlumno)}! · Alumno: ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`
-        : "¡Hola! Seleccioná o cargá un alumno";
+      if (currentAlumno) {
+        const saludo = getSaludoNombre(currentAlumno);
+        const sub = state.studentPortalMode
+          ? `Blue Horse Gym · Día ${state.selectedDay}`
+          : `Ficha: ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
+        document.getElementById("trainGreetingHola").textContent = `¡Hola ${saludo}!`;
+        document.getElementById("trainGreetingSub").textContent = sub;
+        document.getElementById("routineGreetingHola").textContent = `¡Hola ${saludo}!`;
+        document.getElementById("routineGreetingSub").textContent = `Armando rutina para ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
+      } else {
+        document.getElementById("trainGreetingHola").textContent = "¡Hola!";
+        document.getElementById("trainGreetingSub").textContent = "Seleccioná o cargá un alumno";
+        document.getElementById("routineGreetingHola").textContent = "¡Hola!";
+        document.getElementById("routineGreetingSub").textContent = "Seleccioná o cargá un alumno";
+      }
+    }
 
-      document.getElementById("trainGreetingBanner").textContent = saludoTxt;
-      document.getElementById("routineGreetingBanner").textContent = saludoTxt;
+    function renderTemplatesBox() {
+      const list = getAvailableTemplates();
+      const sel = document.getElementById("templateSelect");
+      sel.innerHTML = "";
+
+      if (!list.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Todavía no tenés plantillas guardadas";
+        sel.appendChild(opt);
+        document.getElementById("templatePreviewBox").innerHTML = `<span class="muted">Guardá el día actual o creá una plantilla nueva para reutilizarla con tus alumnos.</span>`;
+        return;
+      }
+
+      if (!list.some((t) => t.id === state.selectedTemplateId)) {
+        state.selectedTemplateId = list[0].id;
+      }
+
+      list.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        const ownerTag = isAdmin() ? ` (${getProfeName(t.ownerId)})` : "";
+        opt.textContent = `${t.titulo} · ${t.ejercicios.length} ej.${ownerTag}`;
+        if (t.id === state.selectedTemplateId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const tpl = getSelectedTemplate();
+      const preview = document.getElementById("templatePreviewBox");
+      if (!tpl) return;
+
+      const itemsHtml = tpl.ejercicios.length
+        ? tpl.ejercicios.map((ej, i) => {
+            const desc = ej.tipo === "aerobico"
+              ? `${ej.tiempo || "20 min"}${ej.intensidad ? ` · ${ej.intensidad}` : ""}`
+              : `${ej.series}x${ej.reps} · desc. ${ej.descanso}`;
+            return `<div class="list-row" style="margin-bottom:6px; padding:8px 10px;">
+              <div>
+                <strong>${i + 1}. ${escapeHtml(ej.nombre)}</strong>
+                <div class="muted">${escapeHtml(desc)}${ej.video ? " · YouTube" : ""}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-tpl-ej="${ej.id}">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-tpl-ej="${ej.id}">Quitar</button>
+              </div>
+            </div>`;
+          }).join("")
+        : `<p class="muted" style="margin:0;">Esta plantilla no tiene ejercicios todavía. Podés agregarlos abajo eligiendo "Plantilla seleccionada arriba".</p>`;
+
+      preview.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <strong>Ejercicios en "${escapeHtml(tpl.titulo)}"</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRenameTemplate">Renombrar</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDeleteTemplate">Borrar plantilla</button>
+          </div>
+        </div>
+        ${itemsHtml}
+      `;
+
+      preview.querySelectorAll("[data-edit-tpl-ej]").forEach((btn) => {
+        btn.addEventListener("click", () => startEditExercise(btn.dataset.editTplEj, "plantilla"));
+      });
+
+      preview.querySelectorAll("[data-del-tpl-ej]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tpl.ejercicios = tpl.ejercicios.filter((x) => x.id !== btn.dataset.delTplEj);
+          if (state.editingExerciseId === btn.dataset.delTplEj) resetExerciseForm();
+          saveState(`Quitó ejercicio de plantilla "${tpl.titulo}"`);
+          renderTemplatesBox();
+        });
+      });
+
+      document.getElementById("btnRenameTemplate").addEventListener("click", () => {
+        const nuevo = prompt("Nuevo nombre para la plantilla:", tpl.titulo);
+        if (nuevo && nuevo.trim()) {
+          tpl.titulo = nuevo.trim();
+          saveState(`Renombró plantilla a "${tpl.titulo}"`);
+          renderTemplatesBox();
+        }
+      });
+
+      document.getElementById("btnDeleteTemplate").addEventListener("click", () => {
+        if (!confirm(`¿Borrar la plantilla "${tpl.titulo}"?`)) return;
+        state.plantillas = state.plantillas.filter((x) => x.id !== tpl.id);
+        state.selectedTemplateId = state.plantillas[0]?.id || "";
+        saveState(`Borró plantilla "${tpl.titulo}"`);
+        showToast("Plantilla borrada");
+        renderTemplatesBox();
+      });
     }
 
     function resetExerciseForm() {
       state.editingExerciseId = null;
-      document.getElementById("formEjercicioTitulo").textContent = "Agregar ejercicio a la rutina";
+      state.editingScope = "alumno";
+      document.getElementById("formEjercicioTitulo").textContent = "Agregar ejercicio";
       document.getElementById("btnGuardarEjercicio").textContent = "Agregar ejercicio";
       document.getElementById("btnCancelarEdicion").style.display = "none";
       document.getElementById("ejTipo").value = "fuerza";
@@ -1145,14 +1412,23 @@
       document.getElementById("ejVideo").value = "";
     }
 
-    function startEditExercise(ejId) {
-      if (!state.selectedAlumnoId) return;
-      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
-      const ej = dayData.ejercicios.find((item) => item.id === ejId);
+    function startEditExercise(ejId, scope = "alumno") {
+      let ej = null;
+      if (scope === "plantilla") {
+        const tpl = getSelectedTemplate();
+        ej = tpl?.ejercicios.find((item) => item.id === ejId);
+      } else if (state.selectedAlumnoId) {
+        const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+        ej = dayData.ejercicios.find((item) => item.id === ejId);
+      }
       if (!ej) return;
 
       state.editingExerciseId = ej.id;
-      document.getElementById("formEjercicioTitulo").textContent = "Editar ejercicio";
+      state.editingScope = scope;
+      document.getElementById("ejDestino").value = scope;
+      document.getElementById("formEjercicioTitulo").textContent = scope === "plantilla"
+        ? "Editar ejercicio de la plantilla"
+        : "Editar ejercicio del alumno";
       document.getElementById("btnGuardarEjercicio").textContent = "Guardar cambios";
       document.getElementById("btnCancelarEdicion").style.display = "inline-flex";
 
@@ -1173,6 +1449,8 @@
 
     function renderRutinasTab() {
       renderDaysBar("routineDaysBar");
+      renderTemplatesBox();
+
       if (!state.selectedAlumnoId) {
         document.getElementById("routineDayNameInput").value = "";
         document.getElementById("routineExercisesList").innerHTML = `<p class="muted">Seleccioná un alumno para ver o armar su rutina.</p>`;
@@ -1206,7 +1484,7 @@
               <span class="badge-type ${isAero ? "badge-aerobico" : "badge-fuerza"}">${isAero ? "Aeróbico" : "Fuerza"}</span>
             </div>
             <div class="exercise-meta">${escapeHtml(extra)}</div>
-            ${ej.video ? `<a class="video-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">Ver video de referencia</a>` : ""}
+            ${ej.video ? `<a class="video-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">Ver video en YouTube</a>` : ""}
           </div>
           <div class="exercise-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-move="up" data-id="${ej.id}" ${index === 0 ? "disabled" : ""}>↑ Subir</button>
@@ -1219,7 +1497,7 @@
       });
 
       listEl.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => startEditExercise(btn.dataset.edit));
+        btn.addEventListener("click", () => startEditExercise(btn.dataset.edit, "alumno"));
       });
 
       listEl.querySelectorAll("[data-del]").forEach((btn) => {
@@ -1277,6 +1555,9 @@
         const card = document.createElement("div");
         card.className = "card";
         const isAero = ej.tipo === "aerobico";
+        const videoHtml = ej.video
+          ? `<div><a class="video-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">▶ Ver ejercicio en YouTube</a></div>`
+          : "";
 
         if (isAero) {
           const doneAero = Boolean(state.sesionCompletada[sessionKey][ej.id]?.aero);
@@ -1286,7 +1567,7 @@
               <span class="badge-type badge-aerobico">Aeróbico</span>
             </div>
             <div class="exercise-meta">Tiempo: ${escapeHtml(ej.tiempo || "20 min")}${ej.intensidad ? ` · ${escapeHtml(ej.intensidad)}` : ""}${ej.esfuerzo ? ` · ${escapeHtml(ej.esfuerzo)}` : ""}</div>
-            ${ej.video ? `<a class="video-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">Ver video</a>` : ""}
+            ${videoHtml}
             <div class="set-pills">
               <button type="button" class="set-pill ${doneAero ? "done" : ""}" data-aero-ej="${ej.id}">
                 ${doneAero ? "✓ Aeróbico completado" : `Completar ${escapeHtml(ej.tiempo || "20 min")}`}
@@ -1309,7 +1590,7 @@
               <span class="badge-type badge-fuerza">Fuerza</span>
             </div>
             <div class="exercise-meta">${totalSeries} series · ${escapeHtml(ej.reps)} reps · Descanso ${escapeHtml(ej.descanso)}${ej.esfuerzo ? ` · ${escapeHtml(ej.esfuerzo)}` : ""}</div>
-            ${ej.video ? `<a class="video-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">Ver video</a>` : ""}
+            ${videoHtml}
             ${pillsHtml}
           `;
         }
@@ -1378,17 +1659,35 @@
         const cantAlumnos = state.alumnos.filter((a) => a.profeId === p.id).length;
         const row = document.createElement("div");
         row.className = "list-row";
+        row.style.flexWrap = "wrap";
         row.innerHTML = `
           <div>
             <strong>${escapeHtml(p.nombre)}</strong>
-            <div class="muted">${p.rol === "admin" ? "Administrador" : "Profe / Coach"} · ${cantAlumnos} alumno(s)</div>
+            <div class="muted">${p.rol === "admin" ? "Administrador (ve todo)" : "Profe / Coach (ve solo sus alumnos)"} · ${cantAlumnos} alumno(s)</div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${p.rol !== "admin" ? `<button type="button" class="btn btn-success btn-sm" data-inv-prof="${p.id}">Invitar WhatsApp</button>` : ""}
             <button type="button" class="btn btn-secondary btn-sm" data-edit-prof="${p.id}">Editar</button>
             ${p.rol !== "admin" ? `<button type="button" class="btn btn-danger btn-sm" data-del-prof="${p.id}">Quitar</button>` : ""}
           </div>
         `;
         profesEl.appendChild(row);
+      });
+
+      profesEl.querySelectorAll("[data-inv-prof]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prof = state.profes.find((x) => x.id === btn.dataset.invProf);
+          if (!prof) return;
+          const link = getProfeInviteUrl(prof.id);
+          const msg = [
+            `¡Hola *${prof.nombre}*! Te invitamos a *Blue Horse Gym 2*.`,
+            `Entrá desde este enlace directo a tu espacio de profe para ver tus alumnos, usar tus plantillas y armar/enviar rutinas:`,
+            link,
+            `Tip: abrilo en Chrome y tocá "Agregar a pantalla de inicio" para tener tu acceso directo.`
+          ].join("\n");
+          saveState(`Envió invitación de acceso a ${prof.nombre}`);
+          sendWhatsappMessage("", msg);
+        });
       });
 
       profesEl.querySelectorAll("[data-edit-prof]").forEach((btn) => {
@@ -1452,7 +1751,7 @@
           row.style.flexWrap = "wrap";
           row.innerHTML = `
             <div>
-              <strong>${escapeHtml(a.nombre)}</strong> <span class="muted">· Saludo: "${escapeHtml(saludo)}"</span>
+              <strong>${escapeHtml(saludo)}</strong> <span class="muted">· ${escapeHtml(a.nombre)}</span>
               <div class="muted">
                 ${a.telefono ? `Tel: ${escapeHtml(a.telefono)} · ` : ""}Último mov.: hace ${diasInactivo} día(s)
               </div>
@@ -1483,10 +1782,10 @@
         btn.addEventListener("click", () => {
           const alu = state.alumnos.find((x) => x.id === btn.dataset.apodoAlu);
           if (!alu) return;
-          const nuevoApodo = prompt(`Apodo para saludar a ${alu.nombre}:`, alu.apodo || "");
+          const nuevoApodo = prompt(`Apodo / cómo saludar a ${alu.nombre} (Ej: Nico, Guille):`, alu.apodo || "");
           if (nuevoApodo !== null) {
             alu.apodo = nuevoApodo.trim();
-            saveState(`Actualizó apodo de ${alu.nombre} a "${alu.apodo || alu.nombre}"`);
+            saveState(`Actualizó apodo de ${alu.nombre} a "${getSaludoNombre(alu)}"`);
             showToast("Apodo guardado");
             renderAll();
           }
@@ -1588,6 +1887,7 @@
     document.getElementById("adminSearchInput").addEventListener("input", (e) => handleSearchChange(e.target.value));
 
     document.getElementById("activeUserSelect").addEventListener("change", (e) => {
+      state.studentPortalMode = false;
       state.activeUserId = e.target.value;
       if (!isAdmin()) {
         state.filterProfeId = e.target.value;
@@ -1617,6 +1917,100 @@
       dayData.nombre = e.target.value;
       saveState();
       document.getElementById("trainDayTitle").textContent = dayData.nombre || `Día ${state.selectedDay}`;
+    });
+
+    document.getElementById("templateSelect").addEventListener("change", (e) => {
+      state.selectedTemplateId = e.target.value;
+      if (state.editingScope === "plantilla") resetExerciseForm();
+      saveState();
+      renderTemplatesBox();
+    });
+
+    document.getElementById("btnCreateEmptyTemplate").addEventListener("click", () => {
+      const inp = document.getElementById("newTemplateTitleInput");
+      const titulo = inp.value.trim();
+      if (!titulo) {
+        showToast("Escribí un nombre para la plantilla");
+        return;
+      }
+      const nueva = {
+        id: "tpl-" + Date.now(),
+        ownerId: getActiveUser()?.id || "admin-1",
+        titulo,
+        ejercicios: []
+      };
+      state.plantillas.push(nueva);
+      state.selectedTemplateId = nueva.id;
+      inp.value = "";
+      saveState(`Creó plantilla "${titulo}"`);
+      showToast("Plantilla creada");
+      renderTemplatesBox();
+    });
+
+    document.getElementById("btnSaveCurrentDayAsTemplate").addEventListener("click", () => {
+      if (!state.selectedAlumnoId) {
+        showToast("Seleccioná un alumno primero");
+        return;
+      }
+      const inp = document.getElementById("saveDayAsTemplateName");
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      const titulo = (inp.value || dayData.nombre || `Plantilla Día ${state.selectedDay}`).trim();
+
+      if (!dayData.ejercicios.length) {
+        showToast("El día actual no tiene ejercicios para guardar");
+        return;
+      }
+
+      const nueva = {
+        id: "tpl-" + Date.now(),
+        ownerId: getActiveUser()?.id || "admin-1",
+        titulo,
+        ejercicios: dayData.ejercicios.map((x) => ({
+          ...x,
+          id: "tplej-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)
+        }))
+      };
+
+      state.plantillas.push(nueva);
+      state.selectedTemplateId = nueva.id;
+      inp.value = "";
+      saveState(`Guardó plantilla "${titulo}"`);
+      showToast("Día guardado como plantilla");
+      renderTemplatesBox();
+    });
+
+    document.getElementById("btnApplyTemplateToAlumno").addEventListener("click", () => {
+      if (!state.selectedAlumnoId) {
+        showToast("Seleccioná un alumno primero");
+        return;
+      }
+      const tpl = getSelectedTemplate();
+      if (!tpl) {
+        showToast("Elegí una plantilla primero");
+        return;
+      }
+      if (!tpl.ejercicios.length) {
+        showToast("Esa plantilla todavía no tiene ejercicios");
+        return;
+      }
+
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      if (dayData.ejercicios.length > 0) {
+        const ok = confirm(`El Día ${state.selectedDay} ya tiene ${dayData.ejercicios.length} ejercicio(s). ¿Querés reemplazarlos con "${tpl.titulo}"?`);
+        if (!ok) return;
+      }
+
+      dayData.nombre = tpl.titulo;
+      dayData.ejercicios = tpl.ejercicios.map((x) => ({
+        ...x,
+        id: "ej-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)
+      }));
+
+      touchAlumnoActivity(state.selectedAlumnoId);
+      const alu = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+      saveState(`Aplicó plantilla "${tpl.titulo}" a ${alu ? alu.nombre : "alumno"} (Día ${state.selectedDay})`);
+      showToast("Plantilla cargada al alumno");
+      renderAll();
     });
 
     document.getElementById("btnEnviarRutinaWhatsapp").addEventListener("click", () => {
@@ -1677,10 +2071,7 @@
     });
 
     document.getElementById("btnGuardarEjercicio").addEventListener("click", () => {
-      if (!state.selectedAlumnoId) {
-        showToast("Seleccioná un alumno primero");
-        return;
-      }
+      const destino = document.getElementById("ejDestino").value;
       const nombre = document.getElementById("ejNombre").value.trim();
       if (!nombre) {
         showToast("Escribí el nombre del ejercicio");
@@ -1696,9 +2087,60 @@
       const esfuerzo = document.getElementById("ejEsfuerzo").value.trim();
       const video = document.getElementById("ejVideo").value.trim();
 
+      if (destino === "plantilla") {
+        const tpl = getSelectedTemplate();
+        if (!tpl) {
+          showToast("Creá o elegí una plantilla primero");
+          return;
+        }
+        if (state.editingExerciseId && state.editingScope === "plantilla") {
+          const existing = tpl.ejercicios.find((x) => x.id === state.editingExerciseId);
+          if (existing) {
+            existing.tipo = tipo;
+            existing.nombre = nombre;
+            existing.series = series;
+            existing.reps = reps;
+            existing.descanso = descanso;
+            existing.tiempo = tiempo;
+            existing.intensidad = intensidad;
+            existing.esfuerzo = esfuerzo;
+            existing.video = video;
+            saveState(`Editó "${nombre}" en plantilla "${tpl.titulo}"`);
+            showToast("Ejercicio de plantilla actualizado");
+          }
+          resetExerciseForm();
+        } else {
+          tpl.ejercicios.push({
+            id: "tplej-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            tipo,
+            nombre,
+            series,
+            reps,
+            descanso,
+            tiempo,
+            intensidad,
+            esfuerzo,
+            video
+          });
+          saveState(`Agregó "${nombre}" a plantilla "${tpl.titulo}"`);
+          showToast("Agregado a la plantilla");
+          document.getElementById("ejNombre").value = "";
+          document.getElementById("ejIntensidadAero").value = "";
+          document.getElementById("ejEsfuerzo").value = "";
+          document.getElementById("ejVideo").value = "";
+        }
+        renderTemplatesBox();
+        return;
+      }
+
+      if (!state.selectedAlumnoId) {
+        showToast("Seleccioná un alumno primero");
+        return;
+      }
+
       const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
 
-      if (state.editingExerciseId) {
+      if (state.editingExerciseId && state.editingScope === "alumno") {
         const existing = dayData.ejercicios.find((x) => x.id === state.editingExerciseId);
         if (existing) {
           existing.tipo = tipo;
