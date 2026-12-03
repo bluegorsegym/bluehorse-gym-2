@@ -1,1 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00a2e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Blue Horse Gym 2" />
+  <title>Blue Horse Gym 2</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222733;
+      --accent: #00a2e8;
+      --accent-dark: #0077aa;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --border: #2c3240;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #00a2e8 0%, #005b85 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      opacity: 0.92;
+    }
+
+    .btn-admin-escape {
+      background: rgba(15, 17, 21, 0.5);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-admin-escape:hover {
+      background: rgba(15, 17, 21, 0.8);
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    nav.tabs button {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    nav.tabs button.active {
+      background: #ffffff;
+      color: #00557a;
+      border-color: #ffffff;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.04rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .greeting-banner {
+      background: rgba(0, 162, 232, 0.14);
+      border: 1px solid rgba(0, 162, 232, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .greeting-hola {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .greeting-sub {
+      font-size: 0.82rem;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .days-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #07130b;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .alert-box.monthly {
+      border-color: rgba(0, 162, 232, 0.65);
+      background: rgba(0, 162, 232, 0.12);
+    }
+
+    .alert-box.inactive {
+      border-color: rgba(239, 68, 68, 0.75);
+      background: rgba(239, 68, 68, 0.13);
+    }
+
+    .alert-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .exercise-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .badge-type {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge-fuerza {
+      background: rgba(0, 162, 232, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(0, 162, 232, 0.45);
+    }
+
+    .badge-aerobico {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .badge-scope {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      margin-left: 6px;
+    }
+
+    .exercise-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .exercise-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
+    .exercise-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .set-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .set-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .set-pill.done {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .alumnos-scroll-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .logs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .logs-box {
+      max-height: 138px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .log-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.83rem;
+    }
+
+    .log-line:last-child {
+      border-bottom: none;
+    }
+
+    .log-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-date {
+      color: var(--muted);
+      font-size: 0.76rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    a.yt-btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    a.yt-btn-link:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #ffffff;
+    }
+
+    .template-preview-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .days-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .row-2, .row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>Blue Horse Gym 2</h1>
+        <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
+      </div>
+      <button type="button" class="btn-admin-escape" id="btnBackToAdmin" style="display: none;">Modo Admin</button>
+    </div>
+
+    <nav class="tabs" id="mainNavTabs" aria-label="Secciones principales">
+      <button type="button" class="active" data-tab="entrenar" id="tabBtnEntrenar">Entrenar</button>
+      <button type="button" data-tab="rutinas" id="tabBtnRutinas">Rutinas</button>
+      <button type="button" data-tab="admin" id="tabBtnAdmin">Admin y Profes</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="alertsContainer"></div>
+
+    <!-- PESTAÑA 1: ENTRENAR -->
+    <section id="tab-entrenar" class="panel active">
+      <div class="card">
+        <div class="greeting-banner">
+          <div class="greeting-hola" id="trainGreetingHola">¡Hola!</div>
+          <div class="greeting-sub" id="trainGreetingSub">Tu sesión del día</div>
+        </div>
+
+        <div class="row-2 field" id="trainFiltersRow">
+          <div>
+            <label for="trainProfeFilter">Ver alumnos de</label>
+            <select id="trainProfeFilter"></select>
+          </div>
+          <div>
+            <label for="trainSearchInput">Buscar alumno o apodo</label>
+            <input type="search" id="trainSearchInput" placeholder="Escribí nombre o apodo..." />
+          </div>
+        </div>
+
+        <div class="field" id="trainAlumnoSelectWrap">
+          <label for="trainAlumnoSelect">Alumno (<span id="trainAlumnoCount">0</span> disponibles)</label>
+          <select id="trainAlumnoSelect"></select>
+        </div>
+
+        <label>Elegí tu día</label>
+        <div class="days-bar" id="trainDaysBar"></div>
+
+        <div class="list-row" style="margin-top: 8px; flex-wrap: wrap;">
+          <div>
+            <strong id="trainDayTitle">Día 1</strong>
+            <div class="muted" id="trainDaySubtitle">Sin ejercicios cargados</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnShareTrainWhatsapp">Enviar WhatsApp</button>
+            <button type="button" class="btn btn-success btn-sm" id="btnGuardarSesion">Guardar sesión</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="trainExercisesList"></div>
+    </section>
+
+    <!-- PESTAÑA 2: RUTINAS -->
+    <section id="tab-rutinas" class="panel">
+      <div class="card">
+        <h2>Armar rutina por día</h2>
+
+        <div class="greeting-banner">
+          <div class="greeting-hola" id="routineGreetingHola">¡Hola!</div>
+          <div class="greeting-sub" id="routineGreetingSub">Seleccioná un alumno para cargar su rutina</div>
+        </div>
+
+        <div class="row-2 field" id="routineFiltersRow">
+          <div>
+            <label for="routineProfeFilter">Ver alumnos de</label>
+            <select id="routineProfeFilter"></select>
+          </div>
+          <div>
+            <label for="routineSearchInput">Buscar alumno o apodo</label>
+            <input type="search" id="routineSearchInput" placeholder="Escribí nombre o apodo..." />
+          </div>
+        </div>
+
+        <div class="field">
+          
