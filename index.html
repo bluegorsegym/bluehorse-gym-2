@@ -46,6 +46,13 @@
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
     }
 
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .brand h1 {
       margin: 0;
       font-size: 1.2rem;
@@ -57,6 +64,23 @@
       margin: 2px 0 0;
       font-size: 0.8rem;
       opacity: 0.92;
+    }
+
+    .btn-admin-escape {
+      background: rgba(15, 17, 21, 0.45);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-admin-escape:hover {
+      background: rgba(15, 17, 21, 0.75);
     }
 
     nav.tabs {
@@ -488,9 +512,12 @@
 </head>
 <body>
   <header>
-    <div class="brand">
-      <h1>Blue Horse Gym 2</h1>
-      <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
+    <div class="header-top">
+      <div class="brand">
+        <h1>Blue Horse Gym 2</h1>
+        <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
+      </div>
+      <button type="button" class="btn-admin-escape" id="btnBackToAdmin" style="display: none;">Modo Admin</button>
     </div>
 
     <nav class="tabs" id="mainNavTabs" aria-label="Secciones principales">
@@ -572,4 +599,276 @@
         </div>
 
         <label>Seleccioná el día (Día 1 al Día 6)</label>
-        <div class="days-bar
+        <div class="days-bar" id="routineDaysBar"></div>
+
+        <div class="field">
+          <label for="routineDayNameInput">Nombre del día / rutina</label>
+          <input type="text" id="routineDayNameInput" placeholder="Ej: Día 1 - Piernas Torso" />
+        </div>
+
+        <div class="row-2 field">
+          <button type="button" class="btn btn-success btn-full" id="btnEnviarRutinaWhatsapp">Enviar rutina por WhatsApp</button>
+          <button type="button" class="btn btn-secondary btn-full" id="btnCopiarRutinaTexto">Copiar texto de rutina</button>
+        </div>
+
+        <div class="field">
+          <label for="copyFromAlumnoSelect">Copiar este día desde otro alumno</label>
+          <div class="row-2">
+            <select id="copyFromAlumnoSelect"></select>
+            <button type="button" class="btn btn-secondary" id="btnCopiarRutina">Copiar día</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARGAR ALUMNO EN CUENTA DEL PROFE -->
+      <div class="card" id="profeAddAlumnoCard">
+        <h2>Cargar alumno en mi cuenta</h2>
+        <p class="muted">Los alumnos que cargues acá quedan asignados a vos y los ven solo vos y el administrador.</p>
+        <div class="row-3 field">
+          <div>
+            <label for="profeNewAlumnoNombre">Nombre y apellido</label>
+            <input type="text" id="profeNewAlumnoNombre" placeholder="Ej: Sofía López" />
+          </div>
+          <div>
+            <label for="profeNewAlumnoApodo">Apodo / Cómo llamarlo</label>
+            <input type="text" id="profeNewAlumnoApodo" placeholder="Ej: Sofi" />
+          </div>
+          <div>
+            <label for="profeNewAlumnoTel">WhatsApp (opcional)</label>
+            <input type="tel" id="profeNewAlumnoTel" placeholder="549341..." />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="btnProfeAgregarAlumno">Agregar a mis alumnos</button>
+      </div>
+
+      <!-- PLANTILLAS PERSONALES (POR DÍA O RUTINA COMPLETA) -->
+      <div class="card">
+        <h2>Mis plantillas de entrenamiento</h2>
+        <p class="muted">Guardá un día o toda la rutina completa (Día 1 al Día 6), aplicala a un alumno y editá cualquier ejercicio, serie o repetición.</p>
+
+        <div class="row-2 field">
+          <div>
+            <label for="templateSelect">Elegir plantilla</label>
+            <select id="templateSelect"></select>
+          </div>
+          <div>
+            <label for="saveTemplateNameInput">Nombre para guardar plantilla</label>
+            <input type="text" id="saveTemplateNameInput" placeholder="Ej: Rutina Completa Hipertrofia o Día 1 Piernas" />
+          </div>
+        </div>
+
+        <div class="row-3 field">
+          <button type="button" class="btn btn-primary btn-full" id="btnApplyTemplateToAlumno">Cargar plantilla al alumno</button>
+          <button type="button" class="btn btn-secondary btn-full" id="btnSaveCurrentDayAsTemplate">Guardar solo este día</button>
+          <button type="button" class="btn btn-success btn-full" id="btnSaveFullRoutineAsTemplate">Guardar rutina completa</button>
+        </div>
+
+        <div class="template-preview-box" id="templatePreviewBox"></div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="newTemplateTitleInput">Crear plantilla vacía nueva</label>
+          <div class="row-2">
+            <input type="text" id="newTemplateTitleInput" placeholder="Nombre de la plantilla (Ej: Fuerza 4 días)" />
+            <button type="button" class="btn btn-secondary" id="btnCreateEmptyTemplate">Crear plantilla</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORMULARIO DE EJERCICIO (RUTINA DEL ALUMNO O PLANTILLA) -->
+      <div class="card">
+        <h3 id="formEjercicioTitulo">Agregar ejercicio a la rutina</h3>
+
+        <div class="field">
+          <label for="ejDestino">Dónde guardar el ejercicio</label>
+          <select id="ejDestino">
+            <option value="alumno">Rutina del alumno (día actual)</option>
+            <option value="plantilla">Plantilla seleccionada arriba (día actual)</option>
+          </select>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label for="ejTipo">Tipo de ejercicio</label>
+            <select id="ejTipo">
+              <option value="fuerza">Fuerza / Máquina</option>
+              <option value="aerobico">Aeróbico / Cardio</option>
+            </select>
+          </div>
+          <div>
+            <label for="ejNombre">Nombre del ejercicio</label>
+            <input type="text" id="ejNombre" placeholder="Ej: Prensa 45° o Cinta inclinada" />
+          </div>
+        </div>
+
+        <div id="camposFuerza" class="row-3 field">
+          <div>
+            <label for="ejSeries">Series</label>
+            <input type="number" id="ejSeries" min="1" max="12" value="3" />
+          </div>
+          <div>
+            <label for="ejReps">Reps</label>
+            <input type="text" id="ejReps" value="8-12" />
+          </div>
+          <div>
+            <label for="ejDescanso">Descanso</label>
+            <input type="text" id="ejDescanso" value="90s" />
+          </div>
+        </div>
+
+        <div id="camposAerobico" class="row-2 field" style="display: none;">
+          <div>
+            <label for="ejTiempo">Tiempo aeróbico (minutos)</label>
+            <input type="text" id="ejTiempo" value="25 min" placeholder="Ej: 20 min / 30 min" />
+          </div>
+          <div>
+            <label for="ejIntensidadAero">Ritmo / Inclinación (opcional)</label>
+            <input type="text" id="ejIntensidadAero" placeholder="Ej: 5 km/h · Inclinación 4%" />
+          </div>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label for="ejEsfuerzo">Esfuerzo / Observación (opcional)</label>
+            <input type="text" id="ejEsfuerzo" placeholder="Ej: RIR 1-2 / Sin impacto" />
+          </div>
+          <div>
+            <label for="ejVideo">Enlace de YouTube / video (opcional)</label>
+            <input type="url" id="ejVideo" placeholder="https://youtube.com/watch?v=... o https://youtu.be/..." />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <button type="button" class="btn btn-primary btn-full" id="btnGuardarEjercicio">Agregar ejercicio</button>
+          <button type="button" class="btn btn-secondary btn-full" id="btnCancelarEdicion" style="display: none;">Cancelar edición</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Ejercicios del día del alumno</h3>
+        <div id="routineExercisesList"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: ADMIN Y PROFES (SOLO ADMINISTRADOR) -->
+    <section id="tab-admin" class="panel">
+      <div class="card">
+        <h2>Quién está usando este celular</h2>
+        <p class="muted">Elegí tu perfil (Administrador o Profe) o usá el enlace directo de cada rol.</p>
+        <div class="field">
+          <label for="activeUserSelect">Perfil activo</label>
+          <select id="activeUserSelect"></select>
+        </div>
+        <div class="alert-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAdminLink">Copiar link completo de Admin</button>
+        </div>
+      </div>
+
+      <div class="card" id="cardGestionProfes">
+        <h2>Profes / Coaches (Control de Administrador)</h2>
+        <p class="muted">Agregá todos los profes que necesites, mandales por WhatsApp su link independiente y asignales alumnos.</p>
+        <div class="row-2 field">
+          <input type="text" id="nuevoProfeNombre" placeholder="Nombre del profe (Ej: Lucas)" />
+          <button type="button" class="btn btn-primary" id="btnAgregarProfe">Agregar profe</button>
+        </div>
+        <div id="profesAdminList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cargar nuevo alumno</h2>
+        <div class="row-3 field">
+          <div>
+            <label for="nuevoAlumnoNombre">Nombre y apellido</label>
+            <input type="text" id="nuevoAlumnoNombre" placeholder="Ej: Nicolás Gómez" />
+          </div>
+          <div>
+            <label for="nuevoAlumnoApodo">Apodo / Cómo llamarlo</label>
+            <input type="text" id="nuevoAlumnoApodo" placeholder="Ej: Nico" />
+          </div>
+          <div>
+            <label for="nuevoAlumnoTel">WhatsApp (opcional)</label>
+            <input type="tel" id="nuevoAlumnoTel" placeholder="549341..." />
+          </div>
+        </div>
+
+        <div class="field" id="nuevoAlumnoProfeWrap">
+          <label for="nuevoAlumnoProfeSelect">Asignar al profe</label>
+          <select id="nuevoAlumnoProfeSelect"></select>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" id="btnAgregarAlumno">Agregar alumno</button>
+      </div>
+
+      <div class="card">
+        <div class="logs-header">
+          <div>
+            <h2 style="margin:0;">Listado de alumnos (<span id="adminAlumnosCount">0</span>)</h2>
+            <span class="muted">Vista rápida para grandes padrones</span>
+          </div>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label for="adminProfeFilter">Ver lista</label>
+            <select id="adminProfeFilter"></select>
+          </div>
+          <div>
+            <label for="adminSearchInput">Buscar por nombre o apodo</label>
+            <input type="search" id="adminSearchInput" placeholder="Buscar..." />
+          </div>
+        </div>
+
+        <div class="alumnos-scroll-list" id="alumnosAdminList"></div>
+      </div>
+
+      <div class="card">
+        <div class="logs-header">
+          <div>
+            <h2 style="margin:0;">Actividad reciente</h2>
+            <span class="muted">Últimos movimientos (máx. 40)</span>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btnVaciarLogs">Vaciar</button>
+        </div>
+        <div class="logs-box" id="logsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    const STORAGE_KEYS = {
+      state: "bh2:state_v7",
+      logs: "bh2_logs"
+    };
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const nowTs = Date.now();
+
+    const DEFAULT_STATE = {
+      alumnos: [
+        {
+          id: "alu-1",
+          nombre: "Nicolás Gómez",
+          apodo: "Nico",
+          telefono: "",
+          profeId: "admin-1",
+          fechaInicio: nowTs - 10 * DAY_MS,
+          ultimaActividad: nowTs - 2 * DAY_MS,
+          ultimoRecordatorioMensual: 0
+        },
+        {
+          id: "alu-2",
+          nombre: "Guillermo Pérez",
+          apodo: "Guille",
+          telefono: "",
+          profeId: "prof-1",
+          fechaInicio: nowTs - 32 * DAY_MS,
+          ultimaActividad: nowTs - 1 * DAY_MS,
+          ultimoRecordatorioMensual: 0
+        }
+      ],
+      profes: [
+        { id: "admin-1", nombre: "Guillermo Gori", rol: "admin" },
+        { id: "prof-1", nombre: "Profe 1", rol: "profe" }
+      ],
+      plantillas
