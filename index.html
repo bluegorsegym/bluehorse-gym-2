@@ -1,596 +1,995 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#00a2e8" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Blue Horse Gym 2" />
-  <title>Blue Horse Gym 2</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --surface: #181b22;
-      --surface-2: #222733;
-      --accent: #00a2e8;
-      --accent-dark: #0077aa;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --border: #2c3240;
-      --success: #22c55e;
-      --danger: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 56px;
-    }
-
-    header {
-      background: linear-gradient(135deg, #00a2e8 0%, #005b85 100%);
-      color: #ffffff;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.8rem;
-      opacity: 0.92;
-    }
-
-    .btn-admin-escape {
-      background: rgba(15, 17, 21, 0.5);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-admin-escape:hover {
-      background: rgba(15, 17, 21, 0.8);
-    }
-
-    nav.tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    nav.tabs button {
-      background: rgba(0, 0, 0, 0.25);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    nav.tabs button.active {
-      background: #ffffff;
-      color: #00557a;
-      border-color: #ffffff;
-    }
-
-    main {
-      max-width: 860px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 14px;
-    }
-
-    .card h2, .card h3 {
-      margin: 0 0 10px;
-      font-size: 1.04rem;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .greeting-banner {
-      background: rgba(0, 162, 232, 0.14);
-      border: 1px solid rgba(0, 162, 232, 0.45);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .greeting-hola {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .greeting-sub {
-      font-size: 0.82rem;
-      color: #bae6fd;
-      margin-top: 2px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 5px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.94rem;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .days-bar {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .day-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 4px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .day-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn-full {
-      width: 100%;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-dark);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #07130b;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-    }
-
-    .alert-box {
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .alert-box.monthly {
-      border-color: rgba(0, 162, 232, 0.65);
-      background: rgba(0, 162, 232, 0.12);
-    }
-
-    .alert-box.inactive {
-      border-color: rgba(239, 68, 68, 0.75);
-      background: rgba(239, 68, 68, 0.13);
-    }
-
-    .alert-title {
-      font-weight: 800;
-      font-size: 0.92rem;
-      margin-bottom: 4px;
-    }
-
-    .alert-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .exercise-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .badge-type {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-
-    .badge-fuerza {
-      background: rgba(0, 162, 232, 0.2);
-      color: #7dd3fc;
-      border: 1px solid rgba(0, 162, 232, 0.45);
-    }
-
-    .badge-aerobico {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-    }
-
-    .badge-scope {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.18);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      margin-left: 6px;
-    }
-
-    .exercise-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .exercise-meta {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 3px;
-    }
-
-    .exercise-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .set-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-    }
-
-    .set-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .set-pill.done {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--success);
-      color: #86efac;
-      font-weight: 700;
-    }
-
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-
-    .alumnos-scroll-list {
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .logs-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .logs-box {
-      max-height: 138px;
-      overflow-y: auto;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-    }
-
-    .log-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.83rem;
-    }
-
-    .log-line:last-child {
-      border-bottom: none;
-    }
-
-    .log-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .log-date {
-      color: var(--muted);
-      font-size: 0.76rem;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #111827;
-      color: #ffffff;
-      border: 1px solid var(--accent);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      z-index: 50;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-
-    a.yt-btn-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 6px 10px;
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-
-    a.yt-btn-link:hover {
-      background: rgba(239, 68, 68, 0.28);
-      color: #ffffff;
-    }
-
-    .template-preview-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-
-    @media (max-width: 520px) {
-      .days-bar {
-        grid-template-columns: repeat(3, 1fr);
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-placeholder-bh2",
+      authDomain: "bluehorse-gym-2.firebaseapp.com",
+      projectId: "bluehorse-gym-2",
+      storageBucket: "bluehorse-gym-2.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:bluehorsegym2"
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch {
+      db = null;
+    }
+
+    const CLOUD_DOC_REF = db ? doc(db, "bh2_app", "main_state") : null;
+    const STORAGE_KEYS = {
+      state: "bh2:state_v7",
+      logs: "bh2_logs"
+    };
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const nowTs = Date.now();
+
+    function cloneDefaultState() {
+      return {
+        alumnos: [
+          {
+            id: "alu-1",
+            nombre: "Nicolás Gómez",
+            apodo: "Nico",
+            telefono: "",
+            profeId: "admin-1",
+            fechaInicio: nowTs - 10 * DAY_MS,
+            ultimaActividad: nowTs - 2 * DAY_MS,
+            ultimoRecordatorioMensual: 0
+          },
+          {
+            id: "alu-2",
+            nombre: "Guillermo Pérez",
+            apodo: "Guille",
+            telefono: "",
+            profeId: "prof-1",
+            fechaInicio: nowTs - 32 * DAY_MS,
+            ultimaActividad: nowTs - 1 * DAY_MS,
+            ultimoRecordatorioMensual: 0
+          }
+        ],
+        profes: [
+          { id: "admin-1", nombre: "Guillermo Gori", rol: "admin" },
+          { id: "prof-1", nombre: "Profe 1", rol: "profe" }
+        ],
+        plantillas: [
+          {
+            id: "tpl-1",
+            ownerId: "prof-1",
+            alcance: "dia",
+            titulo: "Base Fuerza - Full Body",
+            dias: {
+              1: {
+                nombre: "Base Fuerza - Full Body",
+                ejercicios: [
+                  { id: "tplej-1", tipo: "fuerza", nombre: "Prensa 45°", series: 3, reps: "8-12", descanso: "90s", esfuerzo: "RIR 1-2", video: "" },
+                  { id: "tplej-2", tipo: "fuerza", nombre: "Remo en máquina", series: 3, reps: "10-12", descanso: "90s", esfuerzo: "RIR 1-2", video: "" },
+                  { id: "tplej-3", tipo: "aerobico", nombre: "Cinta inclinada", tiempo: "20 min", intensidad: "5 km/h · Inc. 3%", esfuerzo: "Moderado", video: "" }
+                ]
+              }
+            }
+          }
+        ],
+        activeUserId: "admin-1",
+        filterProfeId: "ALL",
+        searchQuery: "",
+        appRoleMode: "admin",
+        rutinas: {
+          "alu-2": {
+            1: {
+              nombre: "Día 1 - Piernas Torso",
+              ejercicios: [
+                { id: "ej-1", tipo: "fuerza", nombre: "Prensa 45°", series: 3, reps: "8-12", descanso: "90s", esfuerzo: "RIR 1", video: "" },
+                { id: "ej-2", tipo: "fuerza", nombre: "Extensión de Cuádriceps", series: 3, reps: "8-12", descanso: "90s", esfuerzo: "RIR 1", video: "" },
+                { id: "ej-3", tipo: "aerobico", nombre: "Cinta inclinada", tiempo: "25 min", intensidad: "5 km/h · Inc. 4%", esfuerzo: "Moderado", video: "" }
+              ]
+            }
+          }
+        },
+        sesionCompletada: {},
+        selectedAlumnoId: "alu-1",
+        selectedTemplateId: "tpl-1",
+        selectedDay: 1,
+        editingExerciseId: null,
+        editingScope: "alumno"
+      };
+    }
+
+    function normalizeTemplate(tpl) {
+      if (tpl && tpl.dias && typeof tpl.dias === "object") {
+        return {
+          ...tpl,
+          alcance: tpl.alcance || "dia",
+          dias: tpl.dias
+        };
       }
-      .row-2, .row-3 {
-        grid-template-columns: 1fr;
+      return {
+        id: (tpl && tpl.id) || "tpl-" + Date.now(),
+        ownerId: (tpl && tpl.ownerId) || "admin-1",
+        alcance: "dia",
+        titulo: (tpl && tpl.titulo) || "Plantilla",
+        dias: {
+          1: {
+            nombre: (tpl && tpl.titulo) || "Día 1",
+            ejercicios: Array.isArray(tpl && tpl.ejercicios) ? tpl.ejercicios : []
+          }
+        }
+      };
+    }
+
+    function hydrateState(parsed) {
+      const base = cloneDefaultState();
+      if (!parsed || typeof parsed !== "object") return base;
+      const rawTemplates = Array.isArray(parsed.plantillas) ? parsed.plantillas : base.plantillas;
+      return {
+        ...base,
+        ...parsed,
+        alumnos: Array.isArray(parsed.alumnos) && parsed.alumnos.length ? parsed.alumnos : base.alumnos,
+        profes: Array.isArray(parsed.profes) && parsed.profes.length ? parsed.profes : base.profes,
+        plantillas: rawTemplates.map(normalizeTemplate),
+        rutinas: parsed.rutinas && typeof parsed.rutinas === "object" ? parsed.rutinas : {},
+        sesionCompletada: parsed.sesionCompletada && typeof parsed.sesionCompletada === "object" ? parsed.sesionCompletada : {}
+      };
+    }
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.logs);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
       }
     }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="header-top">
-      <div class="brand">
-        <h1>Blue Horse Gym 2</h1>
-        <p id="headerSubtitle">Gestión de rutinas y entrenamiento</p>
-      </div>
-      <button type="button" class="btn-admin-escape" id="btnBackToAdmin" style="display: none;">Modo Admin</button>
-    </div>
 
-    <nav class="tabs" id="mainNavTabs" aria-label="Secciones principales">
-      <button type="button" class="active" data-tab="entrenar" id="tabBtnEntrenar">Entrenar</button>
-      <button type="button" data-tab="rutinas" id="tabBtnRutinas">Rutinas</button>
-      <button type="button" data-tab="admin" id="tabBtnAdmin">Admin y Profes</button>
-    </nav>
-  </header>
+    function addLog(mensaje) {
+      try {
+        const logs = loadLogs();
+        logs.unshift({
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          texto: mensaje,
+          fecha: new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }) + " " +
+                 new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+        });
+        localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs.slice(0, 40)));
+        renderLogs();
+      } catch {}
+    }
 
-  <main>
-    <div id="alertsContainer"></div>
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.state);
+        if (!raw) return cloneDefaultState();
+        return hydrateState(JSON.parse(raw));
+      } catch {
+        return cloneDefaultState();
+      }
+    }
 
-    <!-- PESTAÑA 1: ENTRENAR -->
-    <section id="tab-entrenar" class="panel active">
-      <div class="card">
-        <div class="greeting-banner">
-          <div class="greeting-hola" id="trainGreetingHola">¡Hola!</div>
-          <div class="greeting-sub" id="trainGreetingSub">Tu sesión del día</div>
-        </div>
+    let state = loadState();
 
-        <div class="row-2 field" id="trainFiltersRow">
-          <div>
-            <label for="trainProfeFilter">Ver alumnos de</label>
-            <select id="trainProfeFilter"></select>
+    function applyUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const profeParam = params.get("profe");
+        const alumnoParam = params.get("alumno");
+        const diaParam = Number(params.get("dia"));
+
+        if (diaParam >= 1 && diaParam <= 6) {
+          state.selectedDay = diaParam;
+        }
+
+        if (alumnoParam) {
+          const foundAlumno = state.alumnos.find((a) => a.id === alumnoParam);
+          if (foundAlumno) {
+            state.selectedAlumnoId = foundAlumno.id;
+            state.appRoleMode = "alumno";
+            return;
+          }
+        }
+
+        if (profeParam) {
+          const foundProfe = state.profes.find((p) => p.id === profeParam);
+          if (foundProfe) {
+            state.activeUserId = foundProfe.id;
+            state.appRoleMode = foundProfe.rol === "admin" ? "admin" : "profe";
+            if (foundProfe.rol !== "admin") {
+              state.filterProfeId = foundProfe.id;
+            }
+            return;
+          }
+        }
+
+        const active = state.profes.find((p) => p.id === state.activeUserId) || state.profes[0];
+        state.appRoleMode = active && active.rol === "admin" ? "admin" : "profe";
+      } catch {
+        state.appRoleMode = "admin";
+      }
+    }
+
+    applyUrlParams();
+
+    async function syncCloudToLocal() {
+      if (!CLOUD_DOC_REF) return;
+      try {
+        const snap = await getDoc(CLOUD_DOC_REF);
+        if (snap.exists() && snap.data()?.payload) {
+          const cloudState = hydrateState(snap.data().payload);
+          const prevRole = state.appRoleMode;
+          const prevAlumno = state.selectedAlumnoId;
+          const prevUser = state.activeUserId;
+          state = {
+            ...cloudState,
+            appRoleMode: prevRole,
+            selectedAlumnoId: prevAlumno || cloudState.selectedAlumnoId,
+            activeUserId: prevUser || cloudState.activeUserId
+          };
+          applyUrlParams();
+          localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state));
+          renderAll();
+        }
+      } catch {}
+    }
+
+    function saveState(logMessage = "") {
+      try {
+        localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state));
+      } catch {}
+      if (CLOUD_DOC_REF) {
+        setDoc(CLOUD_DOC_REF, { payload: state, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+      }
+      if (logMessage) {
+        const user = getActiveUser();
+        addLog(`${user ? user.nombre + ": " : ""}${logMessage}`);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function getBaseAppUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function getAdminFullUrl() {
+      const url = new URL(getBaseAppUrl());
+      url.searchParams.set("profe", "admin-1");
+      return url.toString();
+    }
+
+    function getProfeInviteUrl(profeId) {
+      const url = new URL(getBaseAppUrl());
+      url.searchParams.set("profe", profeId);
+      return url.toString();
+    }
+
+    function getAlumnoAppUrl(alumnoId, dayNum) {
+      const url = new URL(getBaseAppUrl());
+      url.searchParams.set("alumno", alumnoId);
+      if (dayNum) url.searchParams.set("dia", String(dayNum));
+      return url.toString();
+    }
+
+    function getActiveUser() {
+      return state.profes.find((p) => p.id === state.activeUserId) || state.profes[0];
+    }
+
+    function isAlumnoMode() {
+      return state.appRoleMode === "alumno";
+    }
+
+    function isProfeMode() {
+      return state.appRoleMode === "profe";
+    }
+
+    function isAdmin() {
+      return state.appRoleMode === "admin";
+    }
+
+    function getProfeName(profeId) {
+      return state.profes.find((p) => p.id === profeId)?.nombre || "Sin asignar";
+    }
+
+    function getSaludoNombre(alumno) {
+      if (!alumno) return "";
+      if (alumno.apodo && alumno.apodo.trim()) return alumno.apodo.trim();
+      const firstWord = String(alumno.nombre || "").trim().split(/\s+/)[0];
+      return firstWord || "Alumno";
+    }
+
+    function touchAlumnoActivity(alumnoId) {
+      const alu = state.alumnos.find((a) => a.id === alumnoId);
+      if (alu) alu.ultimaActividad = Date.now();
+    }
+
+    function ensureDayData(alumnoId, dayNum) {
+      if (!state.rutinas[alumnoId]) state.rutinas[alumnoId] = {};
+      if (!state.rutinas[alumnoId][dayNum]) {
+        state.rutinas[alumnoId][dayNum] = { nombre: `Día ${dayNum}`, ejercicios: [] };
+      }
+      return state.rutinas[alumnoId][dayNum];
+    }
+
+    function ensureTemplateDay(tpl, dayNum) {
+      if (!tpl.dias) tpl.dias = {};
+      if (!tpl.dias[dayNum]) {
+        tpl.dias[dayNum] = { nombre: `Día ${dayNum}`, ejercicios: [] };
+      }
+      return tpl.dias[dayNum];
+    }
+
+    function getAvailableTemplates() {
+      const activeUser = getActiveUser();
+      if (isAdmin()) return state.plantillas;
+      return state.plantillas.filter((t) => t.ownerId === activeUser.id);
+    }
+
+    function getSelectedTemplate() {
+      const list = getAvailableTemplates();
+      return list.find((t) => t.id === state.selectedTemplateId) || list[0] || null;
+    }
+
+    function getVisibleAlumnos() {
+      if (isAlumnoMode() && state.selectedAlumnoId) {
+        const single = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+        return single ? [single] : [];
+      }
+      const activeUser = getActiveUser();
+      const q = (state.searchQuery || "").trim().toLowerCase();
+      return state.alumnos.filter((a) => {
+        if (!isAdmin() && a.profeId !== activeUser.id) return false;
+        if (isAdmin() && state.filterProfeId && state.filterProfeId !== "ALL" && a.profeId !== state.filterProfeId) return false;
+        if (q) {
+          const nombre = (a.nombre || "").toLowerCase();
+          const apodo = (a.apodo || "").toLowerCase();
+          if (!nombre.includes(q) && !apodo.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function syncRoleNavigation() {
+      const nav = document.getElementById("mainNavTabs");
+      const btnEntrenar = document.getElementById("tabBtnEntrenar");
+      const btnRutinas = document.getElementById("tabBtnRutinas");
+      const btnAdmin = document.getElementById("tabBtnAdmin");
+      const subtitle = document.getElementById("headerSubtitle");
+      const btnAdminEscape = document.getElementById("btnBackToAdmin");
+
+      btnAdminEscape.style.display = !isAdmin() ? "inline-flex" : "none";
+
+      if (isAlumnoMode()) {
+        nav.style.gridTemplateColumns = "1fr";
+        btnEntrenar.style.display = "block";
+        btnRutinas.style.display = "none";
+        btnAdmin.style.display = "none";
+        subtitle.textContent = "Tu rutina diaria";
+        activateTab("entrenar", false);
+      } else if (isProfeMode()) {
+        const prof = getActiveUser();
+        nav.style.gridTemplateColumns = "1fr";
+        btnEntrenar.style.display = "none";
+        btnRutinas.style.display = "block";
+        btnAdmin.style.display = "none";
+        subtitle.textContent = `Espacio Profe · ${prof?.nombre || "Profe"}`;
+        activateTab("rutinas", false);
+      } else {
+        nav.style.gridTemplateColumns = "repeat(3, 1fr)";
+        btnEntrenar.style.display = "block";
+        btnRutinas.style.display = "block";
+        btnAdmin.style.display = "block";
+        subtitle.textContent = "Administración general · Todos los profes y alumnos";
+      }
+    }
+
+    document.getElementById("btnBackToAdmin").addEventListener("click", () => {
+      state.activeUserId = "admin-1";
+      state.appRoleMode = "admin";
+      state.filterProfeId = "ALL";
+      saveState("Volvió a modo Administrador");
+      try {
+        window.history.replaceState({}, "", getAdminFullUrl());
+      } catch {}
+      activateTab("admin", true);
+      showToast("Modo Administrador activado");
+    });
+
+    function activateTab(target, shouldRender = true) {
+      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+      if (shouldRender) renderAll();
+    }
+
+    function toggleTipoEjercicioCampos() {
+      const tipo = document.getElementById("ejTipo").value;
+      document.getElementById("camposFuerza").style.display = tipo === "fuerza" ? "grid" : "none";
+      document.getElementById("camposAerobico").style.display = tipo === "aerobico" ? "grid" : "none";
+    }
+
+    document.getElementById("ejTipo").addEventListener("change", toggleTipoEjercicioCampos);
+    document.querySelectorAll("nav.tabs button").forEach((btn) => btn.addEventListener("click", () => activateTab(btn.dataset.tab, true)));
+
+    function buildRoutineShareText(alumno, dayNum) {
+      const dayData = ensureDayData(alumno.id, dayNum);
+      const saludo = getSaludoNombre(alumno);
+      const appLink = getAlumnoAppUrl(alumno.id, dayNum);
+      const lines = [
+        `*BLUE HORSE GYM*`,
+        `¡Hola *${saludo}*! Acá tenés tu rutina:`,
+        `Rutina: *${dayData.nombre || `Día ${dayNum}`}*`,
+        ``
+      ];
+      if (!dayData.ejercicios.length) {
+        lines.push("Sin ejercicios cargados todavía.");
+      } else {
+        dayData.ejercicios.forEach((ej, i) => {
+          if (ej.tipo === "aerobico") {
+            lines.push(`${i + 1}. *${ej.nombre}* (Aeróbico) — ${ej.tiempo || "20 min"}${ej.intensidad ? ` · ${ej.intensidad}` : ""}${ej.esfuerzo ? ` · ${ej.esfuerzo}` : ""}`);
+          } else {
+            lines.push(`${i + 1}. *${ej.nombre}* — ${ej.series} series x ${ej.reps} reps · Descanso ${ej.descanso}${ej.esfuerzo ? ` · ${ej.esfuerzo}` : ""}`);
+          }
+          if (ej.video) lines.push(`   Ver cómo se hace en YouTube: ${ej.video}`);
+        });
+      }
+      lines.push(``);
+      lines.push(`Abrí tu app en Chrome para entrenar y marcar series:`);
+      lines.push(appLink);
+      return lines.join("\n");
+    }
+
+    function sendWhatsappMessage(phone, text) {
+      const cleanPhone = String(phone || "").replace(/\D/g, "");
+      const encoded = encodeURIComponent(text);
+      window.open(cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`, "_blank", "noopener");
+    }
+
+    function renderAlerts() {
+      const container = document.getElementById("alertsContainer");
+      container.innerHTML = "";
+      if (isAlumnoMode()) return;
+
+      const now = Date.now();
+      getVisibleAlumnos().forEach((alu) => {
+        const diasSinUso = Math.floor((now - (alu.ultimaActividad || alu.fechaInicio || now)) / DAY_MS);
+        const diasDesdeInicio = Math.floor((now - (alu.fechaInicio || now)) / DAY_MS);
+        const diasDesdeUltimoMsg = Math.floor((now - (alu.ultimoRecordatorioMensual || 0)) / DAY_MS);
+        const saludo = getSaludoNombre(alu);
+
+        if (diasSinUso >= 60) {
+          const box = document.createElement("div");
+          box.className = "alert-box inactive";
+          box.innerHTML = `
+            <div class="alert-title">Aviso de baja: ${escapeHtml(saludo)} lleva ${diasSinUso} días sin actividad</div>
+            <div class="muted">Sin movimientos hace 2 meses o más.</div>
+            <div class="alert-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-wa-baja="${alu.id}">Escribir por WhatsApp</button>
+              <button type="button" class="btn btn-danger btn-sm" data-baja-alu="${alu.id}">Dar de baja alumno</button>
+            </div>
+          `;
+          container.appendChild(box);
+        } else if (diasDesdeInicio >= 30 && diasDesdeUltimoMsg >= 30) {
+          const box = document.createElement("div");
+          box.className = "alert-box monthly";
+          box.innerHTML = `
+            <div class="alert-title">Control mensual: ${escapeHtml(saludo)} cumplió un mes de rutina</div>
+            <div class="alert-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-wa-mes="${alu.id}">Enviar mensaje por WhatsApp</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ok-mes="${alu.id}">Marcar enviado</button>
+            </div>
+          `;
+          container.appendChild(box);
+        }
+      });
+
+      container.querySelectorAll("[data-wa-mes]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const alu = state.alumnos.find((a) => a.id === btn.dataset.waMes);
+          if (!alu) return;
+          const saludo = getSaludoNombre(alu);
+          alu.ultimoRecordatorioMensual = Date.now();
+          saveState(`Envió control mensual a ${alu.nombre}`);
+          sendWhatsappMessage(alu.telefono, `Hola ${saludo}, ¿cómo te venís sintiendo este mes con la rutina de Blue Horse Gym?`);
+          renderAlerts();
+        });
+      });
+
+      container.querySelectorAll("[data-ok-mes]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const alu = state.alumnos.find((a) => a.id === btn.dataset.okMes);
+          if (!alu) return;
+          alu.ultimoRecordatorioMensual = Date.now();
+          saveState(`Marcó control mensual de ${alu.nombre}`);
+          showToast("Control mensual registrado");
+          renderAlerts();
+        });
+      });
+
+      container.querySelectorAll("[data-wa-baja]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const alu = state.alumnos.find((a) => a.id === btn.dataset.waBaja);
+          if (!alu) return;
+          sendWhatsappMessage(alu.telefono, `Hola ${getSaludoNombre(alu)}, ¿cómo estás? Vimos que hace un tiempo no venís entrenando en Blue Horse Gym.`);
+        });
+      });
+
+      container.querySelectorAll("[data-baja-alu]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const alu = state.alumnos.find((a) => a.id === btn.dataset.bajaAlu);
+          if (!alu || !confirm(`¿Dar de baja a ${alu.nombre}?`)) return;
+          state.alumnos = state.alumnos.filter((a) => a.id !== alu.id);
+          if (state.selectedAlumnoId === alu.id) state.selectedAlumnoId = state.alumnos[0]?.id || "";
+          saveState(`Dio de baja a ${alu.nombre}`);
+          renderAll();
+        });
+      });
+    }
+
+    function renderDaysBar(containerId) {
+      const bar = document.getElementById(containerId);
+      bar.innerHTML = "";
+      for (let d = 1; d <= 6; d++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn" + (state.selectedDay === d ? " active" : "");
+        btn.textContent = `Día ${d}`;
+        btn.addEventListener("click", () => {
+          state.selectedDay = d;
+          state.editingExerciseId = null;
+          resetExerciseForm();
+          saveState();
+          renderAll();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function syncProfeFilterSelects() {
+      const activeUser = getActiveUser();
+      [document.getElementById("trainProfeFilter"), document.getElementById("routineProfeFilter"), document.getElementById("adminProfeFilter")].forEach((sel) => {
+        sel.innerHTML = "";
+        if (isAdmin()) {
+          const optAll = document.createElement("option");
+          optAll.value = "ALL";
+          optAll.textContent = `Todos los alumnos (${state.alumnos.length})`;
+          if (state.filterProfeId === "ALL") optAll.selected = true;
+          sel.appendChild(optAll);
+          state.profes.forEach((p) => {
+            const count = state.alumnos.filter((a) => a.profeId === p.id).length;
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = `${p.nombre} (${count})`;
+            if (state.filterProfeId === p.id) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.disabled = false;
+        } else {
+          const ownCount = state.alumnos.filter((a) => a.profeId === activeUser.id).length;
+          const opt = document.createElement("option");
+          opt.value = activeUser.id;
+          opt.textContent = `Mis alumnos (${ownCount})`;
+          opt.selected = true;
+          sel.appendChild(opt);
+          sel.disabled = true;
+        }
+      });
+
+      [document.getElementById("trainSearchInput"), document.getElementById("routineSearchInput"), document.getElementById("adminSearchInput")].forEach((inp) => {
+        if (inp.value !== state.searchQuery) inp.value = state.searchQuery;
+      });
+    }
+
+    function renderAlumnoSelects() {
+      const visible = getVisibleAlumnos();
+      if (visible.length && !visible.some((a) => a.id === state.selectedAlumnoId)) {
+        state.selectedAlumnoId = visible[0].id;
+      }
+      document.getElementById("trainAlumnoCount").textContent = String(visible.length);
+      document.getElementById("routineAlumnoCount").textContent = String(visible.length);
+      document.getElementById("trainFiltersRow").style.display = isAlumnoMode() ? "none" : "grid";
+      document.getElementById("trainAlumnoSelectWrap").style.display = isAlumnoMode() ? "none" : "block";
+      document.getElementById("btnShareTrainWhatsapp").style.display = isAlumnoMode() ? "none" : "inline-flex";
+      document.getElementById("routineFiltersRow").style.display = isProfeMode() ? "none" : "grid";
+      document.getElementById("profeAddAlumnoCard").style.display = isProfeMode() ? "block" : "none";
+
+      [document.getElementById("trainAlumnoSelect"), document.getElementById("routineAlumnoSelect")].forEach((sel) => {
+        sel.innerHTML = "";
+        if (!visible.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "No hay alumnos cargados todavía";
+          sel.appendChild(opt);
+          return;
+        }
+        visible.forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = `${getSaludoNombre(a)} (${a.nombre})${isAdmin() ? ` · ${getProfeName(a.profeId)}` : ""}`;
+          if (a.id === state.selectedAlumnoId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      });
+
+      const copyPool = isProfeMode()
+        ? state.alumnos.filter((a) => a.profeId === getActiveUser()?.id && a.id !== state.selectedAlumnoId)
+        : state.alumnos.filter((a) => a.id !== state.selectedAlumnoId);
+      const copySel = document.getElementById("copyFromAlumnoSelect");
+      copySel.innerHTML = "";
+      copyPool.forEach((a) => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = `${getSaludoNombre(a)} · ${a.nombre}`;
+        copySel.appendChild(opt);
+      });
+
+      const currentAlumno = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+      if (currentAlumno) {
+        const saludo = getSaludoNombre(currentAlumno);
+        document.getElementById("trainGreetingHola").textContent = `¡Hola ${saludo}!`;
+        document.getElementById("trainGreetingSub").textContent = isAlumnoMode()
+          ? `Blue Horse Gym · Día ${state.selectedDay}`
+          : `Ficha: ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
+        document.getElementById("routineGreetingHola").textContent = `¡Hola ${saludo}!`;
+        document.getElementById("routineGreetingSub").textContent = isProfeMode()
+          ? `Alumno: ${currentAlumno.nombre}`
+          : `Armando rutina para ${currentAlumno.nombre}${isAdmin() ? ` · Profe: ${getProfeName(currentAlumno.profeId)}` : ""}`;
+      } else {
+        document.getElementById("trainGreetingHola").textContent = "¡Hola!";
+        document.getElementById("trainGreetingSub").textContent = "Seleccioná o cargá un alumno";
+        document.getElementById("routineGreetingHola").textContent = "¡Hola!";
+        document.getElementById("routineGreetingSub").textContent = "Cargá o seleccioná un alumno";
+      }
+    }
+
+    function countTemplateExercises(tpl) {
+      if (!tpl?.dias) return 0;
+      return Object.values(tpl.dias).reduce((acc, d) => acc + (d.ejercicios?.length || 0), 0);
+    }
+
+    function countTemplateActiveDays(tpl) {
+      if (!tpl?.dias) return 0;
+      return Object.values(tpl.dias).filter((d) => (d.ejercicios?.length || 0) > 0).length;
+    }
+
+    function renderTemplatesBox() {
+      const list = getAvailableTemplates();
+      const sel = document.getElementById("templateSelect");
+      sel.innerHTML = "";
+      const preview = document.getElementById("templatePreviewBox");
+
+      if (!list.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Todavía no tenés plantillas guardadas";
+        sel.appendChild(opt);
+        preview.innerHTML = `<span class="muted">Guardá un día o toda la rutina completa.</span>`;
+        return;
+      }
+
+      if (!list.some((t) => t.id === state.selectedTemplateId)) state.selectedTemplateId = list[0].id;
+      list.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.titulo} [${t.alcance === "completa" ? "Completa" : "Por día"} · ${countTemplateActiveDays(t)}d · ${countTemplateExercises(t)} ej.]`;
+        if (t.id === state.selectedTemplateId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const tpl = getSelectedTemplate();
+      if (!tpl) return;
+      const dayObj = ensureTemplateDay(tpl, state.selectedDay);
+      const dayExercises = dayObj.ejercicios || [];
+
+      const itemsHtml = dayExercises.length
+        ? dayExercises.map((ej, i) => {
+            const desc = ej.tipo === "aerobico" ? `${ej.tiempo || "20 min"}${ej.intensidad ? ` · ${ej.intensidad}` : ""}` : `${ej.series}x${ej.reps} · desc. ${ej.descanso}`;
+            return `<div class="list-row" style="margin-bottom:6px; padding:8px 10px;">
+              <div><strong>${i + 1}. ${escapeHtml(ej.nombre)}</strong><div class="muted">${escapeHtml(desc)}</div></div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-tpl-ej="${ej.id}">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-tpl-ej="${ej.id}">Quitar</button>
+              </div>
+            </div>`;
+          }).join("")
+        : `<p class="muted" style="margin:0;">Sin ejercicios en Día ${state.selectedDay} de esta plantilla.</p>`;
+
+      preview.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <div><strong>${escapeHtml(tpl.titulo)}</strong> <span class="badge-scope">${tpl.alcance === "completa" ? "Rutina completa" : "Plantilla de día"}</span></div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRenameTemplate">Renombrar</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDeleteTemplate">Borrar</button>
           </div>
-          <div>
-            <label for="trainSearchInput">Buscar alumno o apodo</label>
-            <input type="search" id="trainSearchInput" placeholder="Escribí nombre o apodo..." />
-          </div>
         </div>
+        ${itemsHtml}
+      `;
 
-        <div class="field" id="trainAlumnoSelectWrap">
-          <label for="trainAlumnoSelect">Alumno (<span id="trainAlumnoCount">0</span> disponibles)</label>
-          <select id="trainAlumnoSelect"></select>
-        </div>
+      preview.querySelectorAll("[data-edit-tpl-ej]").forEach((btn) => btn.addEventListener("click", () => startEditExercise(btn.dataset.editTplEj, "plantilla")));
+      preview.querySelectorAll("[data-del-tpl-ej]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dayObj.ejercicios = dayObj.ejercicios.filter((x) => x.id !== btn.dataset.delTplEj);
+          if (state.editingExerciseId === btn.dataset.delTplEj) resetExerciseForm();
+          saveState(`Quitó ejercicio de plantilla "${tpl.titulo}"`);
+          renderTemplatesBox();
+        });
+      });
 
-        <label>Elegí tu día</label>
-        <div class="days-bar" id="trainDaysBar"></div>
+      document.getElementById("btnRenameTemplate").addEventListener("click", () => {
+        const nuevo = prompt("Nuevo nombre para la plantilla:", tpl.titulo);
+        if (nuevo && nuevo.trim()) {
+          tpl.titulo = nuevo.trim();
+          saveState(`Renombró plantilla a "${tpl.titulo}"`);
+          renderTemplatesBox();
+        }
+      });
 
-        <div class="list-row" style="margin-top: 8px; flex-wrap: wrap;">
+      document.getElementById("btnDeleteTemplate").addEventListener("click", () => {
+        if (!confirm(`¿Borrar la plantilla "${tpl.titulo}"?`)) return;
+        state.plantillas = state.plantillas.filter((x) => x.id !== tpl.id);
+        state.selectedTemplateId = state.plantillas[0]?.id || "";
+        saveState(`Borró plantilla "${tpl.titulo}"`);
+        renderTemplatesBox();
+      });
+    }
+
+    function resetExerciseForm() {
+      state.editingExerciseId = null;
+      state.editingScope = "alumno";
+      document.getElementById("formEjercicioTitulo").textContent = "Agregar ejercicio a la rutina";
+      document.getElementById("btnGuardarEjercicio").textContent = "Agregar ejercicio";
+      document.getElementById("btnCancelarEdicion").style.display = "none";
+      document.getElementById("ejTipo").value = "fuerza";
+      toggleTipoEjercicioCampos();
+      document.getElementById("ejNombre").value = "";
+      document.getElementById("ejSeries").value = "3";
+      document.getElementById("ejReps").value = "8-12";
+      document.getElementById("ejDescanso").value = "90s";
+      document.getElementById("ejTiempo").value = "25 min";
+      document.getElementById("ejIntensidadAero").value = "";
+      document.getElementById("ejEsfuerzo").value = "";
+      document.getElementById("ejVideo").value = "";
+    }
+
+    function startEditExercise(ejId, scope = "alumno") {
+      let ej = null;
+      if (scope === "plantilla") {
+        const tpl = getSelectedTemplate();
+        ej = tpl ? ensureTemplateDay(tpl, state.selectedDay).ejercicios.find((item) => item.id === ejId) : null;
+      } else if (state.selectedAlumnoId) {
+        ej = ensureDayData(state.selectedAlumnoId, state.selectedDay).ejercicios.find((item) => item.id === ejId);
+      }
+      if (!ej) return;
+      state.editingExerciseId = ej.id;
+      state.editingScope = scope;
+      document.getElementById("ejDestino").value = scope;
+      document.getElementById("formEjercicioTitulo").textContent = scope === "plantilla" ? `Editar ejercicio de plantilla (Día ${state.selectedDay})` : `Editar ejercicio del alumno (Día ${state.selectedDay})`;
+      document.getElementById("btnGuardarEjercicio").textContent = "Guardar cambios";
+      document.getElementById("btnCancelarEdicion").style.display = "inline-flex";
+      document.getElementById("ejTipo").value = ej.tipo === "aerobico" ? "aerobico" : "fuerza";
+      toggleTipoEjercicioCampos();
+      document.getElementById("ejNombre").value = ej.nombre;
+      document.getElementById("ejSeries").value = ej.series || 3;
+      document.getElementById("ejReps").value = ej.reps || "8-12";
+      document.getElementById("ejDescanso").value = ej.descanso || "90s";
+      document.getElementById("ejTiempo").value = ej.tiempo || "25 min";
+      document.getElementById("ejIntensidadAero").value = ej.intensidad || "";
+      document.getElementById("ejEsfuerzo").value = ej.esfuerzo || "";
+      document.getElementById("ejVideo").value = ej.video || "";
+    }
+
+    function renderRutinasTab() {
+      if (isAlumnoMode()) return;
+      renderDaysBar("routineDaysBar");
+      renderTemplatesBox();
+      const listEl = document.getElementById("routineExercisesList");
+      listEl.innerHTML = "";
+      if (!state.selectedAlumnoId) {
+        document.getElementById("routineDayNameInput").value = "";
+        listEl.innerHTML = `<p class="muted">Cargá o seleccioná un alumno.</p>`;
+        return;
+      }
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      document.getElementById("routineDayNameInput").value = dayData.nombre;
+      if (!dayData.ejercicios.length) {
+        listEl.innerHTML = `<p class="muted">Sin ejercicios cargados en ${escapeHtml(dayData.nombre)}.</p>`;
+        return;
+      }
+      dayData.ejercicios.forEach((ej, index) => {
+        const box = document.createElement("div");
+        box.className = "exercise-item";
+        const isAero = ej.tipo === "aerobico";
+        const extra = isAero
+          ? [`Tiempo: ${ej.tiempo || "20 min"}`, ej.intensidad || "", ej.esfuerzo || ""].filter(Boolean).join(" · ")
+          : [`${ej.series} series`, `${ej.reps}`, `${ej.descanso}`, ej.esfuerzo || ""].filter(Boolean).join(" · ");
+        const ytLinkHtml = ej.video ? `<div><a class="yt-btn-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">▶ Ver cómo se hace en YouTube</a></div>` : "";
+        box.innerHTML = `
           <div>
-            <strong id="trainDayTitle">Día 1</strong>
-            <div class="muted" id="trainDaySubtitle">Sin ejercicios cargados</div>
+            <div class="exercise-title">${index + 1}. ${escapeHtml(ej.nombre)} <span class="badge-type ${isAero ? "badge-aerobico" : "badge-fuerza"}">${isAero ? "Aeróbico" : "Fuerza"}</span></div>
+            <div class="exercise-meta">${escapeHtml(extra)}</div>
+            ${ytLinkHtml}
           </div>
+          <div class="exercise-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-edit="${ej.id}">Editar</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del="${ej.id}">Eliminar</button>
+          </div>
+        `;
+        listEl.appendChild(box);
+      });
+      listEl.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => startEditExercise(btn.dataset.edit, "alumno")));
+      listEl.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dayData.ejercicios = dayData.ejercicios.filter((x) => x.id !== btn.dataset.del);
+          if (state.editingExerciseId === btn.dataset.del) resetExerciseForm();
+          touchAlumnoActivity(state.selectedAlumnoId);
+          saveState(`Eliminó ejercicio del Día ${state.selectedDay}`);
+          renderAll();
+        });
+      });
+    }
+
+    function renderEntrenarTab() {
+      if (isProfeMode()) return;
+      renderDaysBar("trainDaysBar");
+      const container = document.getElementById("trainExercisesList");
+      container.innerHTML = "";
+      if (!state.selectedAlumnoId) {
+        container.innerHTML = `<div class="card"><p class="muted">Sin rutina asignada.</p></div>`;
+        return;
+      }
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      document.getElementById("trainDayTitle").textContent = dayData.nombre || `Día ${state.selectedDay}`;
+      document.getElementById("trainDaySubtitle").textContent = `${dayData.ejercicios.length} ejercicio(s)`;
+      const sessionKey = `${state.selectedAlumnoId}:${state.selectedDay}`;
+      if (!state.sesionCompletada[sessionKey]) state.sesionCompletada[sessionKey] = {};
+      if (!dayData.ejercicios.length) {
+        container.innerHTML = `<div class="card"><p class="muted">Todavía no hay ejercicios cargados en este día.</p></div>`;
+        return;
+      }
+      dayData.ejercicios.forEach((ej, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const isAero = ej.tipo === "aerobico";
+        const ytBtnHtml = ej.video ? `<div><a class="yt-btn-link" href="${escapeAttr(ej.video)}" target="_blank" rel="noopener">▶ Ver cómo se hace en YouTube</a></div>` : "";
+        if (isAero) {
+          const doneAero = Boolean(state.sesionCompletada[sessionKey][ej.id]?.aero);
+          card.innerHTML = `<div class="exercise-title">${idx + 1}. ${escapeHtml(ej.nombre)} <span class="badge-type badge-aerobico">Aeróbico</span></div><div class="exercise-meta">${escapeHtml(ej.tiempo || "20 min")}${ej.intensidad ? ` · ${escapeHtml(ej.intensidad)}` : ""}</div>${ytBtnHtml}<div class="set-pills"><button type="button" class="set-pill ${doneAero ? "done" : ""}" data-aero-ej="${ej.id}">${doneAero ? "✓ Completado" : "Completar"}</button></div>`;
+        } else {
+          const totalSeries = Math.max(1, Number(ej.series) || 3);
+          const doneMap = state.sesionCompletada[sessionKey][ej.id] || {};
+          let pillsHtml = `<div class="set-pills">`;
+          for (let s = 1; s <= totalSeries; s++) {
+            const isDone = Boolean(doneMap[s]);
+            pillsHtml += `<button type="button" class="set-pill ${isDone ? "done" : ""}" data-ej="${ej.id}" data-set="${s}">${isDone ? "✓ " : ""}Serie ${s}</button>`;
+          }
+          pillsHtml += `</div>`;
+          card.innerHTML = `<div class="exercise-title">${idx + 1}. ${escapeHtml(ej.nombre)} <span class="badge-type badge-fuerza">Fuerza</span></div><div class="exercise-meta">${totalSeries} series · ${escapeHtml(ej.reps)} reps · Descanso ${escapeHtml(ej.descanso)}</div>${ytBtnHtml}${pillsHtml}`;
+        }
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("[data-aero-ej]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ejId = btn.dataset.aeroEj;
+          if (!state.sesionCompletada[sessionKey][ejId]) state.sesionCompletada[sessionKey][ejId] = {};
+          state.sesionCompletada[sessionKey][ejId].aero = !state.sesionCompletada[sessionKey][ejId].aero;
+          touchAlumnoActivity(state.selectedAlumnoId);
+          saveState();
+          renderEntrenarTab();
+        });
+      });
+
+      container.querySelectorAll(".set-pill[data-ej]").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const ejId = pill.dataset.ej;
+          const setNum = pill.dataset.set;
+          if (!state.sesionCompletada[sessionKey][ejId]) state.sesionCompletada[sessionKey][ejId] = {};
+          state.sesionCompletada[sessionKey][ejId][setNum] = !state.sesionCompletada[sessionKey][ejId][setNum];
+          touchAlumnoActivity(state.selectedAlumnoId);
+          saveState();
+          renderEntrenarTab();
+        });
+      });
+    }
+
+    function renderAdminTab() {
+      if (!isAdmin()) return;
+      const userSel = document.getElementById("activeUserSelect");
+      userSel.innerHTML = "";
+      state.profes.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.nombre} (${p.rol === "admin" ? "Administrador" : "Profe"})`;
+        if (p.id === state.activeUserId) opt.selected = true;
+        userSel.appendChild(opt);
+      });
+
+      const nuevoProfeSel = document.getElementById("nuevoAlumnoProfeSelect");
+      nuevoProfeSel.innerHTML = "";
+      state.profes.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.nombre}`;
+        nuevoProfeSel.appendChild(opt);
+      });
+
+      const profesEl = document.getElementById("profesAdminList");
+      profesEl.innerHTML = "";
+      state.profes.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.style.flexWrap = "wrap";
+        row.innerHTML = `
+          <div><strong>${escapeHtml(p.nombre)}</strong><div class="muted">${p.rol === "admin" ? "Administrador" : "Profe"}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="btnShareTrainWhatsapp">Enviar WhatsApp</button>
-            <button type="button" class="btn btn-success btn-sm" id="btnGuardarSesion">Guardar sesión</button>
+            ${p.rol !== "admin" ? `<button type="button" class="btn btn-success btn-sm" data-inv-prof="${p.id}">Invitar WhatsApp</button>` : ""}
+            ${p.rol !== "admin" ? `<button type="button" class="btn btn-danger btn-sm" data-del-prof="${p.id}">Quitar</button>` : ""}
           </div>
-        </div>
-      </div>
+        `;
+        profesEl.appendChild(row);
+      });
 
-      <div id="trainExercisesList"></div>
-    </section>
+      profesEl.querySelectorAll("[data-inv-prof]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prof = state.profes.find((x) => x.id === btn.dataset.invProf);
+          if (!prof) return;
+          sendWhatsappMessage("", `¡Hola *${prof.nombre}*! Entrá a *Blue Horse Gym 2* desde este enlace:\n${getProfeInviteUrl(prof.id)}`);
+        });
+      });
 
-    <!-- PESTAÑA 2: RUTINAS -->
-    <section id="tab-rutinas" class="panel">
-      <div class="card">
-        <h2>Armar rutina por día</h2>
+      profesEl.querySelectorAll("[data-del-prof]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prof = state.profes.find((x) => x.id === btn.dataset.delProf);
+          if (!prof || !confirm(`¿Quitar al profe ${prof.nombre}?`)) return;
+          state.alumnos.forEach((a) => { if (a.profeId === prof.id) a.profeId = "admin-1"; });
+          state.profes = state.profes.filter((x) => x.id !== prof.id);
+          saveState(`Quitó al profe ${prof.nombre}`);
+          renderAll();
+        });
+      });
 
-        <div class="greeting-banner">
-          <div class="greeting-hola" id="routineGreetingHola">¡Hola!</div>
-          <div class="greeting-sub" id="routineGreetingSub">Seleccioná un alumno para cargar su rutina</div>
-        </div>
+      const visibleAlumnos = getVisibleAlumnos();
+      document.getElementById("adminAlumnosCount").textContent = String(visibleAlumnos.length);
+      const alumnosEl = document.getElementById("alumnosAdminList");
+      alumnosEl.innerHTML = "";
+      visibleAlumnos.forEach((a) => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.style.flexWrap = "wrap";
+        row.innerHTML = `
+          <div><strong>${escapeHtml(getSaludoNombre(a))}</strong> <span class="muted">· ${escapeHtml(a.nombre)} · ${escapeHtml(getProfeName(a.profeId))}</span></div>
+          <div>${state.alumnos.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" data-del-alu="${a.id}">Baja</button>` : ""}</div>
+        `;
+        alumnosEl.appendChild(row);
+      });
 
-        <div class="row-2 field" id="routineFiltersRow">
-          <div>
-            <label for="routineProfeFilter">Ver alumnos de</label>
-            <select id="routineProfeFilter"></select>
-          </div>
-          <div>
-            <label for="routineSearchInput">Buscar alumno o apodo</label>
-            <input type="search" id="routineSearchInput" placeholder="Escribí nombre o apodo..." />
-          </div>
-        </div>
+      alumnosEl.querySelectorAll("[data-del-alu]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const alu = state.alumnos.find((x) => x.id === btn.dataset.delAlu);
+          if (!alu || !confirm(`¿Dar de baja a ${alu.nombre}?`)) return;
+          state.alumnos = state.alumnos.filter((x) => x.id !== alu.id);
+          saveState(`Dio de baja a ${alu.nombre}`);
+          renderAll();
+        });
+      });
 
-        <div class="field">
-          
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const logsEl = document.getElementById("logsList");
+      if (!logsEl) return;
+      const logs = loadLogs();
+      logsEl.innerHTML = logs.length
+        ? logs.map((item) => `<div class="log-line"><span class="log-text">${escapeHtml(item.texto)}</span><span class="log-date">${escapeHtml(item.fecha)}</span></div>`).join("")
+        : `<div class="muted">Sin movimientos registrados.</div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str
