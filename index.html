@@ -992,4 +992,266 @@
     }
 
     function escapeHtml(str) {
-      return String(str
+      return String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function escapeAttr(url) {
+      const trimmed = String(url || "").trim();
+      return /^https?:\/\//i.test(trimmed) ? escapeHtml(trimmed) : "#";
+    }
+
+    function renderAll() {
+      syncRoleNavigation();
+      syncProfeFilterSelects();
+      renderAlerts();
+      renderAlumnoSelects();
+      renderEntrenarTab();
+      renderRutinasTab();
+      renderAdminTab();
+    }
+
+    document.getElementById("btnCopyAdminLink").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(getAdminFullUrl()); showToast("Link de admin copiado"); } catch { showToast(getAdminFullUrl()); }
+    });
+
+    ["trainProfeFilter", "routineProfeFilter", "adminProfeFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", (e) => { state.filterProfeId = e.target.value; saveState(); renderAll(); });
+    });
+
+    ["trainSearchInput", "routineSearchInput", "adminSearchInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", (e) => { state.searchQuery = e.target.value; saveState(); renderAlumnoSelects(); renderAdminTab(); });
+    });
+
+    document.getElementById("activeUserSelect").addEventListener("change", (e) => {
+      state.activeUserId = e.target.value;
+      const chosen = state.profes.find((p) => p.id === e.target.value);
+      state.appRoleMode = chosen?.rol === "admin" ? "admin" : "profe";
+      if (!isAdmin()) state.filterProfeId = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("trainAlumnoSelect").addEventListener("change", (e) => { state.selectedAlumnoId = e.target.value; saveState(); renderAll(); });
+    document.getElementById("routineAlumnoSelect").addEventListener("change", (e) => { state.selectedAlumnoId = e.target.value; saveState(); renderAll(); });
+    document.getElementById("routineDayNameInput").addEventListener("input", (e) => {
+      if (!state.selectedAlumnoId) return;
+      ensureDayData(state.selectedAlumnoId, state.selectedDay).nombre = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("templateSelect").addEventListener("change", (e) => { state.selectedTemplateId = e.target.value; saveState(); renderTemplatesBox(); });
+
+    document.getElementById("btnCreateEmptyTemplate").addEventListener("click", () => {
+      const inp = document.getElementById("newTemplateTitleInput");
+      if (!inp.value.trim()) return;
+      const nueva = normalizeTemplate({ id: "tpl-" + Date.now(), ownerId: getActiveUser()?.id || "admin-1", alcance: "completa", titulo: inp.value.trim(), dias: {} });
+      state.plantillas.push(nueva);
+      state.selectedTemplateId = nueva.id;
+      inp.value = "";
+      saveState(`Creó plantilla "${nueva.titulo}"`);
+      renderTemplatesBox();
+    });
+
+    document.getElementById("btnSaveCurrentDayAsTemplate").addEventListener("click", () => {
+      if (!state.selectedAlumnoId) return;
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      if (!dayData.ejercicios.length) { showToast("El día no tiene ejercicios"); return; }
+      const inp = document.getElementById("saveTemplateNameInput");
+      const titulo = (inp.value || dayData.nombre || `Día ${state.selectedDay}`).trim();
+      const nueva = { id: "tpl-" + Date.now(), ownerId: getActiveUser()?.id || "admin-1", alcance: "dia", titulo, dias: { [state.selectedDay]: { nombre: dayData.nombre, ejercicios: dayData.ejercicios.map((x) => ({ ...x, id: "tplej-" + Date.now() + Math.random() })) } } };
+      state.plantillas.push(nueva);
+      state.selectedTemplateId = nueva.id;
+      inp.value = "";
+      saveState(`Guardó plantilla "${titulo}"`);
+      renderTemplatesBox();
+    });
+
+    document.getElementById("btnSaveFullRoutineAsTemplate").addEventListener("click", () => {
+      if (!state.selectedAlumnoId) return;
+      const diasMap = {};
+      let total = 0;
+      for (let d = 1; d <= 6; d++) {
+        const dayObj = state.rutinas[state.selectedAlumnoId]?.[d];
+        if (dayObj?.ejercicios?.length) {
+          total += dayObj.ejercicios.length;
+          diasMap[d] = { nombre: dayObj.nombre, ejercicios: dayObj.ejercicios.map((x) => ({ ...x, id: "tplej-" + Date.now() + d + Math.random() })) };
+        }
+      }
+      if (!total) { showToast("Sin ejercicios para guardar"); return; }
+      const inp = document.getElementById("saveTemplateNameInput");
+      const titulo = (inp.value || "Rutina Completa").trim();
+      const nueva = { id: "tpl-" + Date.now(), ownerId: getActiveUser()?.id || "admin-1", alcance: "completa", titulo, dias: diasMap };
+      state.plantillas.push(nueva);
+      state.selectedTemplateId = nueva.id;
+      inp.value = "";
+      saveState(`Guardó rutina completa "${titulo}"`);
+      renderTemplatesBox();
+    });
+
+    document.getElementById("btnApplyTemplateToAlumno").addEventListener("click", () => {
+      const tpl = getSelectedTemplate();
+      if (!state.selectedAlumnoId || !tpl) return;
+      if (tpl.alcance === "completa") {
+        if (!state.rutinas[state.selectedAlumnoId]) state.rutinas[state.selectedAlumnoId] = {};
+        for (let d = 1; d <= 6; d++) {
+          if (tpl.dias?.[d]?.ejercicios?.length) {
+            state.rutinas[state.selectedAlumnoId][d] = { nombre: tpl.dias[d].nombre, ejercicios: tpl.dias[d].ejercicios.map((x) => ({ ...x, id: "ej-" + Date.now() + d + Math.random() })) };
+          }
+        }
+        saveState(`Aplicó rutina completa "${tpl.titulo}"`);
+        renderAll();
+        return;
+      }
+      const tplDay = tpl.dias?.[state.selectedDay] || Object.values(tpl.dias || {}).find((x) => x.ejercicios?.length);
+      if (!tplDay?.ejercicios?.length) { showToast("Plantilla vacía en este día"); return; }
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      dayData.nombre = tplDay.nombre || tpl.titulo;
+      dayData.ejercicios = tplDay.ejercicios.map((x) => ({ ...x, id: "ej-" + Date.now() + Math.random() }));
+      saveState(`Aplicó plantilla "${tpl.titulo}"`);
+      renderAll();
+    });
+
+    document.getElementById("btnEnviarRutinaWhatsapp").addEventListener("click", () => {
+      const alu = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+      if (alu) sendWhatsappMessage(alu.telefono, buildRoutineShareText(alu, state.selectedDay));
+    });
+
+    document.getElementById("btnShareTrainWhatsapp").addEventListener("click", () => {
+      const alu = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+      if (alu) sendWhatsappMessage(alu.telefono, buildRoutineShareText(alu, state.selectedDay));
+    });
+
+    document.getElementById("btnCopiarRutinaTexto").addEventListener("click", async () => {
+      const alu = state.alumnos.find((a) => a.id === state.selectedAlumnoId);
+      if (!alu) return;
+      try { await navigator.clipboard.writeText(buildRoutineShareText(alu, state.selectedDay)); showToast("Rutina copiada"); } catch {}
+    });
+
+    document.getElementById("btnCopiarRutina").addEventListener("click", () => {
+      const sourceId = document.getElementById("copyFromAlumnoSelect").value;
+      if (!sourceId || !state.selectedAlumnoId) return;
+      const src = ensureDayData(sourceId, state.selectedDay);
+      const dst = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      if (!src.ejercicios.length) { showToast("Sin ejercicios para copiar"); return; }
+      dst.nombre = src.nombre;
+      dst.ejercicios = src.ejercicios.map((x) => ({ ...x, id: "ej-" + Date.now() + Math.random() }));
+      saveState(`Copió Día ${state.selectedDay}`);
+      renderAll();
+    });
+
+    document.getElementById("btnGuardarEjercicio").addEventListener("click", () => {
+      const destino = document.getElementById("ejDestino").value;
+      const nombre = document.getElementById("ejNombre").value.trim();
+      if (!nombre) { showToast("Escribí el nombre del ejercicio"); return; }
+      const item = {
+        id: "ej-" + Date.now() + Math.random().toString(36).slice(2, 5),
+        tipo: document.getElementById("ejTipo").value,
+        nombre,
+        series: Math.max(1, Number(document.getElementById("ejSeries").value) || 3),
+        reps: document.getElementById("ejReps").value.trim() || "8-12",
+        descanso: document.getElementById("ejDescanso").value.trim() || "90s",
+        tiempo: document.getElementById("ejTiempo").value.trim() || "25 min",
+        intensidad: document.getElementById("ejIntensidadAero").value.trim(),
+        esfuerzo: document.getElementById("ejEsfuerzo").value.trim(),
+        video: document.getElementById("ejVideo").value.trim()
+      };
+      if (destino === "plantilla") {
+        const tpl = getSelectedTemplate();
+        if (!tpl) return;
+        const tplDay = ensureTemplateDay(tpl, state.selectedDay);
+        if (state.editingExerciseId && state.editingScope === "plantilla") {
+          const idx = tplDay.ejercicios.findIndex((x) => x.id === state.editingExerciseId);
+          if (idx >= 0) tplDay.ejercicios[idx] = { ...item, id: state.editingExerciseId };
+          resetExerciseForm();
+        } else {
+          tplDay.ejercicios.push(item);
+          document.getElementById("ejNombre").value = "";
+        }
+        saveState(`Guardó "${nombre}" en plantilla`);
+        renderTemplatesBox();
+        return;
+      }
+      if (!state.selectedAlumnoId) return;
+      const dayData = ensureDayData(state.selectedAlumnoId, state.selectedDay);
+      if (state.editingExerciseId && state.editingScope === "alumno") {
+        const idx = dayData.ejercicios.findIndex((x) => x.id === state.editingExerciseId);
+        if (idx >= 0) dayData.ejercicios[idx] = { ...item, id: state.editingExerciseId };
+        resetExerciseForm();
+      } else {
+        dayData.ejercicios.push(item);
+        document.getElementById("ejNombre").value = "";
+      }
+      touchAlumnoActivity(state.selectedAlumnoId);
+      saveState(`Guardó "${nombre}" en Día ${state.selectedDay}`);
+      renderAll();
+    });
+
+    document.getElementById("btnCancelarEdicion").addEventListener("click", resetExerciseForm);
+    document.getElementById("btnGuardarSesion").addEventListener("click", () => {
+      if (state.selectedAlumnoId) touchAlumnoActivity(state.selectedAlumnoId);
+      saveState(`Guardó sesión Día ${state.selectedDay}`);
+      showToast("Sesión guardada");
+    });
+
+    document.getElementById("btnProfeAgregarAlumno").addEventListener("click", () => {
+      const nombre = document.getElementById("profeNewAlumnoNombre").value.trim();
+      if (!nombre) return;
+      const nuevo = {
+        id: "alu-" + Date.now(),
+        nombre,
+        apodo: document.getElementById("profeNewAlumnoApodo").value.trim(),
+        telefono: document.getElementById("profeNewAlumnoTel").value.trim(),
+        profeId: getActiveUser()?.id || "prof-1",
+        fechaInicio: Date.now(),
+        ultimaActividad: Date.now(),
+        ultimoRecordatorioMensual: 0
+      };
+      state.alumnos.push(nuevo);
+      state.selectedAlumnoId = nuevo.id;
+      document.getElementById("profeNewAlumnoNombre").value = "";
+      document.getElementById("profeNewAlumnoApodo").value = "";
+      document.getElementById("profeNewAlumnoTel").value = "";
+      saveState(`Cargó alumno "${nombre}"`);
+      renderAll();
+    });
+
+    document.getElementById("btnAgregarAlumno").addEventListener("click", () => {
+      const nombre = document.getElementById("nuevoAlumnoNombre").value.trim();
+      if (!nombre) return;
+      const nuevo = {
+        id: "alu-" + Date.now(),
+        nombre,
+        apodo: document.getElementById("nuevoAlumnoApodo").value.trim(),
+        telefono: document.getElementById("nuevoAlumnoTel").value.trim(),
+        profeId: document.getElementById("nuevoAlumnoProfeSelect").value || state.activeUserId,
+        fechaInicio: Date.now(),
+        ultimaActividad: Date.now(),
+        ultimoRecordatorioMensual: 0
+      };
+      state.alumnos.push(nuevo);
+      state.selectedAlumnoId = nuevo.id;
+      document.getElementById("nuevoAlumnoNombre").value = "";
+      document.getElementById("nuevoAlumnoApodo").value = "";
+      document.getElementById("nuevoAlumnoTel").value = "";
+      saveState(`Agregó alumno "${nombre}"`);
+      renderAll();
+    });
+
+    document.getElementById("btnAgregarProfe").addEventListener("click", () => {
+      const input = document.getElementById("nuevoProfeNombre");
+      if (!input.value.trim()) return;
+      state.profes.push({ id: "prof-" + Date.now(), nombre: input.value.trim(), rol: "profe" });
+      input.value = "";
+      saveState("Agregó profe");
+      renderAll();
+    });
+
+    document.getElementById("btnVaciarLogs").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEYS.logs); } catch {}
+      renderLogs();
+    });
+
+    toggleTipoEjercicioCampos();
+    renderAll();
+    syncCloudToLocal();
+  </script>
