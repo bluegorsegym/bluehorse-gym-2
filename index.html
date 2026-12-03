@@ -1,184 +1,22 @@
-<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00a2e8"><title>Blue Horse Gym 2</title>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1424">
+<title>Blue Horse Gym 2</title>
+<link rel="icon" id="ic" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='18' fill='%230d1424'/%3E%3Ctext x='48' y='62' font-size='40' font-weight='800' text-anchor='middle' fill='%23f0b84a' font-family='Georgia,serif'%3EBH%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#0f1115;--s:#181b22;--s2:#222733;--a:#00a2e8;--t:#f3f5f8;--m:#9aa3b2;--b:#2c3240;--ok:#22c55e;--no:#ef4444}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:70px}
-header{background:linear-gradient(135deg,#00a2e8,#005b85);padding:12px 14px;position:sticky;top:0;z-index:9}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{margin:0;font-size:1.15rem}#sub{font-size:.78rem;opacity:.9}
-nav{display:flex;gap:6px;margin-top:10px}nav button{flex:1;background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:9px;font-weight:700}nav button.on{background:#fff;color:#00557a}
-main{max-width:760px;margin:12px auto;padding:0 12px}.c{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
-h2,h3{margin:0 0 10px;font-size:1.02rem}.m{color:var(--m);font-size:.84rem}
-input,select{width:100%;background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:10px;padding:10px;font-size:.95rem;margin-bottom:8px}
-label{display:block;font-size:.8rem;color:#cbd5e1;margin-bottom:4px}button{font:inherit;cursor:pointer}
-.p,.g,.x,.hb,main button{border:0;border-radius:9px;padding:9px 12px;font-weight:700;background:var(--s2);color:var(--t);border:1px solid var(--b)}
-.p{background:var(--a);color:#fff;border:0}.g{background:var(--ok);color:#06210f;border:0}.x{background:var(--no);color:#fff;border:0}.w{width:100%}
-.hb{background:rgba(0,0,0,.35);color:#fff;font-size:.75rem;padding:6px 9px}
-.days{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}.days button{padding:8px 0;font-size:.78rem}
-main button.on{background:var(--a);color:#fff;border-color:var(--a)}
-.it{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:9px;margin-bottom:7px}.it button{padding:6px 9px;margin-left:3px}
-.set{display:flex;gap:6px;align-items:center;margin-top:7px}.set input{margin:0;padding:8px}.set span{width:28px;color:var(--m);font-size:.8rem}.set button{min-width:62px}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}a.yt{display:inline-block;margin-top:6px;color:#fca5a5;font-size:.82rem}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid var(--a);padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:50}.toast.show{opacity:1}
-</style></head><body>
-<header><div class="top"><div><h1>Blue Horse Gym 2</h1><div id="sub"></div></div><div id="hb" style="display:flex;gap:6px"></div></div><nav id="nav"></nav></header>
-<main id="app"></main><div class="toast" id="toast"></div>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updatePassword}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,updateDoc,collection,getDocs,query,where,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDrNtK_JjkVWT3vb8XXlbgkzGC7KOTeVuo",authDomain:"bluehorse-gym-2.firebaseapp.com",projectId:"bluehorse-gym-2",storageBucket:"bluehorse-gym-2.firebasestorage.app",messagingSenderId:"453594279633",appId:"1:453594279633:web:d1a7b8b5d0b325aed65ff0"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-const S={tab:"",day:1,rut:{},draft:{},users:[],alumnos:[],sel:null,me:null,cred:null};
-const $=i=>document.getElementById(i);
-const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const toast=m=>{const t=$("toast");t.textContent=m;t.className="toast show";clearTimeout(window.tt);window.tt=setTimeout(()=>t.className="toast",2800)};
-const mail=u=>u.includes("@")?u.trim():u.trim().toLowerCase().replace(/\s+/g,"")+"@bluehorse.local";
-const rol=()=>S.me.rol,staff=()=>rol()!=="alumno",nick=a=>(a.apodo||"").trim()||a.nombre.split(" ")[0];
-const URL_APP=()=>location.origin+location.pathname;
-const wa=(p,t)=>open(`https://wa.me/${(p||"").replace(/\D/g,"")}?text=${encodeURIComponent(t)}`,"_blank");
-const err=e=>({"permission-denied":"Sin permiso para esa acción","auth/email-already-in-use":"Ese usuario ya existe","auth/weak-password":"Clave muy corta (mín. 6)","auth/invalid-credential":"Usuario o clave incorrectos"}[e.code]||e.code||e.message);
-
-onAuthStateChanged(auth,async u=>{
-  if(!u){S.me=null;return login()}
-  const s=await getDoc(doc(db,"users",u.uid));
-  if(!s.exists()){S.me=null;return setup()}
-  S.me={id:u.uid,...s.data()};S.draft={};S.rut={};await loadUsers();render();
-});
-async function loadUsers(){
-  const q=rol()==="admin"?collection(db,"users"):rol()==="profe"?query(collection(db,"users"),where("profeId","==",S.me.id)):null;
-  S.users=q?(await getDocs(q)).docs.map(d=>({id:d.id,...d.data()})):[S.me];
-  S.alumnos=S.users.filter(x=>x.rol==="alumno").sort((a,b)=>nick(a).localeCompare(nick(b)));
-  if(rol()==="alumno")S.sel=S.me.id;else if(!S.alumnos.some(a=>a.id===S.sel))S.sel=S.alumnos[0]?.id||null;
-}
-function login(){
-  $("nav").innerHTML="";$("hb").innerHTML="";$("sub").textContent="Ingresá con tu usuario";
-  $("app").innerHTML=`<div class="c"><h2>Ingresar</h2><input id="lu" placeholder="Usuario o email" autocapitalize="none"><input id="lp" type="password" placeholder="Clave"><button class="p w" data-a="login">Entrar</button>${location.search.includes("setup")?`<button class="w" style="margin-top:8px" data-a="first">Crear cuenta del dueño</button>`:""}</div>`;
-}
-function setup(){
-  $("hb").innerHTML=`<button class="hb" data-a="out">Salir</button>`;$("nav").innerHTML="";
-  $("app").innerHTML=`<div class="c"><h2>Cuenta sin perfil</h2><p class="m">Si sos el dueño y es la primera vez, creá el administrador. Si no, pedile a tu profe o admin que te dé de alta.</p><button class="p w" data-a="boot">Crear administrador</button></div>`;
-}
-const pick=()=>staff()?`<div class="c"><label>Alumno (${S.alumnos.length})</label><select id="sel" style="margin:0">${S.alumnos.map(a=>`<option value="${a.id}" ${a.id===S.sel?"selected":""}>${E(nick(a))} · ${E(a.nombre)}</option>`).join("")||"<option>Sin alumnos</option>"}</select></div>`:"";
-const days=()=>`<div class="days">${[1,2,3,4,5,6].map(d=>`<button data-a="day" data-d="${d}" class="${d===S.day?"on":""}">D${d}</button>`).join("")}</div>`;
-const vid=e=>/^https?:\/\//.test(e.video||"")?`<a class="yt" href="${E(e.video)}" target="_blank" rel="noopener">▶ Ver video</a>`:"";
-const cred=()=>S.cred?`<div class="c"><b>Acceso creado</b><div class="m">Mandáselo ahora: la clave no se vuelve a mostrar.</div><button class="g w" style="margin-top:8px" data-a="sendCred">Enviar por WhatsApp</button></div>`:"";
-const formAlu=()=>`<div class="c"><h3>Nuevo alumno</h3><input id="an" placeholder="Nombre y apellido"><input id="aa" placeholder="Apodo"><input id="at" type="tel" placeholder="WhatsApp (549...)"><input id="au" placeholder="Usuario o email" autocapitalize="none"><input id="ap" placeholder="Clave (mín. 6)">${rol()==="admin"?`<select id="apr">${S.users.filter(u=>u.rol!=="alumno").map(p=>`<option value="${p.id}">${E(p.nombre)}</option>`).join("")}</select>`:""}<button class="p w" data-a="addAlu">Crear alumno</button></div>`;
-const getR=async id=>{if(!S.rut[id]){const s=await getDoc(doc(db,"rutinas",id));S.rut[id]=s.exists()?s.data().dias:{}}return S.rut[id]};
-const saveR=id=>setDoc(doc(db,"rutinas",id),{dias:S.rut[id],updatedAt:Date.now()});
-
-async function render(){
-  if(!S.me)return;
-  const T=rol()==="alumno"?[["entrenar","Entrenar"],["historial","Historial"]]:rol()==="profe"?[["rutinas","Rutinas"],["historial","Historial"]]:[["rutinas","Rutinas"],["historial","Historial"],["admin","Admin"]];
-  if(!T.some(t=>t[0]===S.tab))S.tab=T[0][0];
-  $("sub").textContent=`${S.me.nombre} · ${{admin:"Administrador",profe:"Profe",alumno:"Alumno"}[rol()]}`;
-  $("hb").innerHTML=`<button class="hb" data-a="pw">Clave</button><button class="hb" data-a="out">Salir</button>`;
-  $("nav").innerHTML=T.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${t[0]===S.tab?"on":""}">${t[1]}</button>`).join("");
-  $("app").innerHTML=await({entrenar:vTrain,rutinas:vRut,historial:vHist,admin:vAdmin}[S.tab])();
-}
-async function vTrain(){
-  const id=S.me.id,R=await getR(id),d=R[S.day],dr=(S.draft[S.day]??={});
-  let h=`<div class="c"><h2>¡Hola ${E(nick(S.me))}!</h2>${days()}<b>${E(d?.nombre||"Día "+S.day)}</b></div>`;
-  if(!d?.ejercicios?.length)return h+`<div class="c m">Sin ejercicios cargados en este día.</div>`;
-  d.ejercicios.forEach((e,i)=>{
-    const aero=e.tipo==="aerobico",r=(dr[e.id]??=Array.from({length:aero?1:+e.series||3},()=>({kg:"",reps:"",ok:false})));
-    h+=`<div class="c"><b>${i+1}. ${E(e.nombre)}</b><div class="m">${aero?"Aeróbico · "+E(e.reps):E(e.series)+" x "+E(e.reps)+" · desc. "+E(e.descanso)}${e.esfuerzo?" · "+E(e.esfuerzo):""}</div>${vid(e)}`+
-    r.map((s,j)=>`<div class="set">${aero?"":`<span>S${j+1}</span><input inputmode="decimal" placeholder="kg" data-k="${e.id}|${j}|kg" value="${E(s.kg)}"><input inputmode="numeric" placeholder="reps" data-k="${e.id}|${j}|reps" value="${E(s.reps)}">`}<button data-a="ok" data-e="${e.id}" data-j="${j}" class="${s.ok?"on":""}">${s.ok?"✓":aero?"Completar":"Listo"}</button></div>`).join("")+`</div>`;
-  });
-  return h+`<button class="p w" data-a="save">Guardar sesión</button>`;
-}
-async function vHist(){
-  const h=pick();if(!S.sel)return h+`<div class="c m">Sin alumno.</div>`;
-  const ss=(await getDocs(query(collection(db,"sesiones"),where("alumnoId","==",S.sel)))).docs.map(x=>x.data()).sort((a,b)=>b.createdAt-a.createdAt).slice(0,30);
-  return h+(ss.map(s=>`<div class="c"><b>${E(s.fecha)} · ${E(s.nombre||"Día "+s.dia)}</b>${s.ej.map(e=>`<div class="m">${E(e.n)}: ${e.s.map(x=>e.t==="aerobico"?(x.ok?"✓":"–"):`${E(x.kg||"-")}kg×${E(x.reps||"-")}${x.ok?" ✓":""}`).join(" · ")}</div>`).join("")}</div>`).join("")||`<div class="c m">Todavía no hay sesiones guardadas.</div>`);
-}
-async function vRut(){
-  let h=cred()+pick();
-  if(S.sel){
-    const R=await getR(S.sel),d=R[S.day]??(R[S.day]={nombre:"Día "+S.day,ejercicios:[]});
-    h+=`<div class="c">${days()}<label>Nombre del día</label><input id="dn" value="${E(d.nombre)}"><button class="g w" data-a="wa">Enviar rutina por WhatsApp</button></div>
-    <div class="c"><h3>Ejercicios</h3>${d.ejercicios.map((e,i)=>`<div class="it"><div><b>${i+1}. ${E(e.nombre)}</b><div class="m">${e.tipo==="aerobico"?"Aeróbico · "+E(e.reps):E(e.series)+"x"+E(e.reps)+" · "+E(e.descanso)}</div></div><div><button data-a="mv" data-i="${i}" data-n="-1">↑</button><button data-a="mv" data-i="${i}" data-n="1">↓</button><button class="x" data-a="del" data-i="${i}">✕</button></div></div>`).join("")||'<p class="m">Sin ejercicios.</p>'}
-    <label style="margin-top:10px">Copiar este día desde otro alumno</label><div class="r2"><select id="cp" style="margin:0">${S.alumnos.filter(a=>a.id!==S.sel).map(a=>`<option value="${a.id}">${E(nick(a))}</option>`).join("")}</select><button data-a="cpy">Copiar día</button></div></div>
-    <div class="c"><h3>Agregar ejercicio</h3><select id="tp"><option value="fuerza">Fuerza / Máquina</option><option value="aerobico">Aeróbico (usá Reps = tiempo)</option></select><input id="en" placeholder="Nombre del ejercicio"><div class="r2"><input id="es" type="number" value="3" placeholder="Series"><input id="er" value="8-12" placeholder="Reps / tiempo"></div><div class="r2"><input id="ed" value="90s" placeholder="Descanso"><input id="eo" placeholder="Esfuerzo / obs."></div><input id="ev" type="url" placeholder="Link de YouTube (opcional)"><button class="p w" data-a="add">Agregar</button></div>`;
-  }
-  return h+(rol()==="profe"?formAlu():"");
-}
-async function vAdmin(){
-  const pf=S.users.filter(u=>u.rol!=="alumno");
-  return cred()+`<div class="c"><h3>Profes</h3>${pf.map(p=>`<div class="it"><div><b>${E(p.nombre)}</b><div class="m">${p.rol} · ${S.alumnos.filter(a=>a.profeId===p.id).length} alumnos</div></div>${p.rol==="profe"?`<button class="x" data-a="delProfe" data-i="${p.id}">Quitar</button>`:""}</div>`).join("")}<input id="pn" placeholder="Nombre del profe"><input id="pu" placeholder="Usuario o email" autocapitalize="none"><input id="pp" placeholder="Clave (mín. 6)"><button class="p w" data-a="addProfe">Agregar profe</button></div>`+formAlu()+
-  `<div class="c"><h3>Alumnos (${S.alumnos.length})</h3>${S.alumnos.map(a=>`<div class="it" style="flex-wrap:wrap"><div><b>${E(nick(a))}</b> <span class="m">${E(a.nombre)}</span></div><div style="display:flex;gap:4px"><select data-pf="${a.id}" style="margin:0;width:auto">${pf.map(p=>`<option value="${p.id}" ${p.id===a.profeId?"selected":""}>${E(p.nombre)}</option>`).join("")}</select><button class="x" data-a="baja" data-i="${a.id}">Baja</button></div></div>`).join("")}</div>`;
-}
-async function mk(r,nombre,user,pass,extra){
-  const sec=initializeApp(cfg,"s"+Date.now()),sa=getAuth(sec);
-  const c=await createUserWithEmailAndPassword(sa,mail(user),pass);await signOut(sa);
-  await setDoc(doc(db,"users",c.user.uid),{nombre,rol:r,email:mail(user),fechaInicio:Date.now(),ultimaActividad:Date.now(),...extra});
-  return c.user.uid;
-}
-const v=i=>$(i).value.trim();
-const act={
-  async login(){try{await signInWithEmailAndPassword(auth,mail(v("lu")),v("lp"))}catch(e){toast(err(e))}},
-  async first(){try{await createUserWithEmailAndPassword(auth,mail(v("lu")),v("lp"))}catch(e){toast(err(e))}},
-  async boot(){const n=prompt("Tu nombre")||"Admin",id=auth.currentUser.uid,b=writeBatch(db);
-    b.set(doc(db,"users",id),{nombre:n,rol:"admin",fechaInicio:Date.now(),ultimaActividad:Date.now()});b.set(doc(db,"config","bootstrap"),{by:id,at:Date.now()});await b.commit();location.search="";},
-  out(){signOut(auth)},
-  async pw(){const p=prompt("Nueva clave (mín. 6)");if(!p)return;try{await updatePassword(auth.currentUser,p);toast("Clave cambiada")}catch{toast("Cerrá sesión, entrá de nuevo e intentá otra vez")}},
-  tab(d){S.tab=d.t;S.cred=null;render()},
-  day(d){S.day=+d.d;render()},
-  ok(d){const s=S.draft[S.day][d.e][+d.j];s.ok=!s.ok;render()},
-  async save(){
-    const id=S.me.id,d=S.rut[id][S.day],dr=S.draft[S.day]||{},f=new Date().toLocaleDateString("sv");
-    await setDoc(doc(db,"sesiones",`${id}_${f}_${S.day}`),{alumnoId:id,fecha:f,dia:S.day,nombre:d.nombre||"",ej:d.ejercicios.map(e=>({n:e.nombre,t:e.tipo,s:dr[e.id]||[]})),createdAt:Date.now()});
-    await updateDoc(doc(db,"users",id),{ultimaActividad:Date.now()});toast("Sesión guardada 💪");
-  },
-  async add(){
-    if(!v("en"))return toast("Escribí el nombre");const aero=v("tp")==="aerobico";
-    S.rut[S.sel][S.day].ejercicios.push({id:"e"+Date.now(),tipo:v("tp"),nombre:v("en"),series:aero?1:+v("es")||3,reps:v("er")||"8-12",descanso:aero?"":v("ed")||"90s",esfuerzo:v("eo"),video:v("ev")});
-    await saveR(S.sel);toast("Agregado");render();
-  },
-  async del(d){S.rut[S.sel][S.day].ejercicios.splice(+d.i,1);await saveR(S.sel);render()},
-  async mv(d){const a=S.rut[S.sel][S.day].ejercicios,i=+d.i,j=i+ +d.n;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];await saveR(S.sel);render()},
-  async cpy(){
-    const o=$("cp").value;if(!o)return;const src=(await getR(o))[S.day];
-    if(!src?.ejercicios?.length)return toast("Ese alumno no tiene ejercicios este día");
-    if(!confirm("¿Reemplazar este día?"))return;
-    S.rut[S.sel][S.day]={nombre:src.nombre,ejercicios:src.ejercicios.map(e=>({...e,id:"e"+Date.now()+Math.random().toString(36).slice(2,6)}))};
-    await saveR(S.sel);render();
-  },
-  wa(){
-    const u=S.users.find(x=>x.id===S.sel),d=S.rut[S.sel][S.day];
-    wa(u.telefono,`*BLUE HORSE GYM*\n¡Hola *${nick(u)}*! Tu rutina: *${d.nombre}*\n\n`+d.ejercicios.map((e,i)=>`${i+1}. *${e.nombre}* — ${e.tipo==="aerobico"?e.reps:e.series+"x"+e.reps+" · desc. "+e.descanso}${e.esfuerzo?" · "+e.esfuerzo:""}${e.video?"\n   "+e.video:""}`).join("\n")+`\n\nTu app: ${URL_APP()}`);
-  },
-  async addAlu(){
-    if(!v("an")||!v("au")||v("ap").length<6)return toast("Completá nombre, usuario y clave (6+)");
-    const pid=rol()==="admin"?v("apr"):S.me.id;
-    const id=await mk("alumno",v("an"),v("au"),v("ap"),{apodo:v("aa"),telefono:v("at"),profeId:pid});
-    S.cred={tel:v("at"),t:`¡Hola ${v("aa")||v("an")}! Tu app de Blue Horse Gym: ${URL_APP()}\nUsuario: ${v("au")}\nClave: ${v("ap")}`};
-    await loadUsers();S.sel=id;toast("Alumno creado");render();
-  },
-  async addProfe(){
-    if(!v("pn")||!v("pu")||v("pp").length<6)return toast("Completá nombre, usuario y clave (6+)");
-    await mk("profe",v("pn"),v("pu"),v("pp"),{});
-    S.cred={tel:"",t:`¡Hola ${v("pn")}! Tu acceso de profe a Blue Horse Gym: ${URL_APP()}\nUsuario: ${v("pu")}\nClave: ${v("pp")}`};
-    await loadUsers();toast("Profe creado");render();
-  },
-  sendCred(){wa(S.cred.tel,S.cred.t);S.cred=null;render()},
-  async delProfe(d){
-    if(!confirm("¿Quitar profe? Sus alumnos pasan a vos."))return;const b=writeBatch(db);
-    S.alumnos.filter(a=>a.profeId===d.i).forEach(a=>b.update(doc(db,"users",a.id),{profeId:S.me.id}));
-    b.delete(doc(db,"users",d.i));await b.commit();await loadUsers();render();
-  },
-  async baja(d){
-    if(!confirm("¿Dar de baja al alumno y borrar su rutina e historial?"))return;
-    const ss=await getDocs(query(collection(db,"sesiones"),where("alumnoId","==",d.i))),b=writeBatch(db);
-    ss.forEach(x=>b.delete(x.ref));b.delete(doc(db,"rutinas",d.i));b.delete(doc(db,"users",d.i));
-    await b.commit();await loadUsers();toast("Alumno dado de baja");render();
-  }
-};
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b||!act[b.dataset.a])return;try{await act[b.dataset.a](b.dataset)}catch(x){console.error(x);toast(err(x))}});
-document.addEventListener("change",async e=>{const t=e.target;try{
-  if(t.id==="sel"){S.sel=t.value;render()}
-  else if(t.id==="dn"){S.rut[S.sel][S.day].nombre=t.value;await saveR(S.sel)}
-  else if(t.dataset.k){const[i,j,f]=t.dataset.k.split("|");S.draft[S.day][i][+j][f]=t.value}
-  else if(t.dataset.pf){await updateDoc(doc(db,"users",t.dataset.pf),{profeId:t.value});toast("Profe asignado");await loadUsers();render()}
-}catch(x){toast(err(x))}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lp")act.login()});
-</script></body></html>
+:root{--bg:#f4f6fb;--tx:#14213d;--mu:#667085;--cd:#fff;--bd:#d6dbe6;--ac:#1d4ed8;--rd:#d92d20;--go:#c8921a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1424;--tx:#e8ecf5;--mu:#97a0b3;--cd:#161f35;--bd:#2a3550;--ac:#6b93ff;--rd:#ff7b72;--go:#f0b84a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.hd{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.hd img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#000;flex:none}
+.hd div{min-width:0}
+h1{font:800 24px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.3px}
+h1 em{color:var(--go);font-style:normal}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+input,textarea{width:100%;padding:10px;margin:4px 0 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button,a.bt{display:i
