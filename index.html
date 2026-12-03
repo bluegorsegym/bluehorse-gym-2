@@ -1,3 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00a2e8" />
+  <title>Blue Horse Gym 2</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222733;
+      --accent: #00a2e8;
+      --accent-dark: #0077aa;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --border: #2c3240;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 52px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #00a2e8 0%, #005b85 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      opacity: 0.94;
+    }
+
+    .btn-admin-escape {
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    nav.tabs button {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    nav.tabs button.active {
+      background: #ffffff;
+      color: #00557a;
+      border-color: #ffffff;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.04rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .field { margin-bottom: 12px; }
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+    }
+
+    .days-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-full { width: 100%; }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-success { background: var(--success); color: #07130b; }
+    .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .exercise-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .exercise-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .exercise-meta {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 2px;
+    }
+
+    .exercise-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-type {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge-fuerza {
+      background: rgba(0, 162, 232, 0.2);
+      color: #7dd3fc;
+    }
+
+    .badge-aerobico {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .badge-scope {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .yt-btn-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .set-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .set-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .set-pill.done {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .alert-box.monthly {
+      background: rgba(0, 162, 232, 0.12);
+      border-color: rgba(0, 162, 232, 0.45);
+    }
+
+    .alert-box.inactive {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .alert-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .alert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .template-preview {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .log-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .log-line:last-child { border-bottom: none; }
+    .log-date { color: var(--muted); white-space: nowrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 560px) {
+      .days-bar { grid-template-columns: repeat(3, 1fr); }
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+      .exercise-item { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>Blue Horse Gym 2</h1>
+        <p id="headerSubtitle">Administración general · Todos los profes y alumnos</p>
+      </div>
+      <button type="button" class="btn-admin-escape" id="btnBackToAdmin" style="display: none;">Modo Admin</button>
+    </div>
+
+    <nav class="tabs" id="mainNavTabs">
+      <button type="button" class="active" data-tab="entrenar" id="tabBtnEntrenar">Entrenar</button>
+      <button type="button" data-tab="rutinas" id="tabBtnRutinas">Rutinas</button>
+      <button type="button" data-tab="admin" id="tabBtnAdmin">Admin y Profes</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="alertsContainer"></div>
+
+    <!-- PESTAÑA ENTRENAR -->
+    <section id="tab-entrenar" class="panel active">
+      <div class="card">
+        <h2 id="trainGreetingHola">¡Hola!</h2>
+        <div class="muted" id="trainGreetingSub">Seleccioná o cargá un alumno</div>
+
+        <div class="row-2 field" id="trainFiltersRow" style="margin-top: 10px;">
+          <div>
+            <label for="trainProfeFilter">Filtrar por profe (<span id="trainAlumnoCount">0</span>)</label>
+            <select id="trainProfeFilter"></select>
+          </div>
+          <div>
+            <label for="trainSearchInput">Buscar alumno</label>
+            <input type="text" id="trainSearchInput" placeholder="Nombre o apodo..." />
+          </div>
+        </div>
+
+        <div class="field" id="trainAlumnoSelectWrap">
+          <label for="trainAlumnoSelect">Alumno</label>
+          <select id="trainAlumnoSelect"></select>
+        </div>
+
+        <label>Día de entrenamiento</label>
+        <div class="days-bar" id="trainDaysBar"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong id="trainDayTitle">Día 1</strong>
+            <div class="muted" id="trainDaySubtitle">0 ejercicio(s)</div>
+          </div>
+          <button type="button" class="btn btn-success btn-sm" id="btnShareTrainWhatsapp">Enviar por WhatsApp</button>
+        </div>
+      </div>
+
+      <div id="trainExercisesList"></div>
+
+      <div class="card">
+        <button type="button" class="btn btn-primary btn-full" id="btnGuardarSesion">Guardar sesión del día</button>
+      </div>
+    </section>
+
+    <!-- PESTAÑA RUTINAS -->
+    <section id="tab-rutinas" class="panel">
+      <div class="card">
+        <h2 id="routineGreetingHola">¡Hola!</h2>
+        <div class="muted" id="routineGreetingSub">Armá la rutina diaria del alumno</div>
+
+        <div class="row-2 field" id="routineFiltersRow" style="margin-top: 10px;">
+          <div>
+            <label for="routineProfeFilter">Filtrar por profe (<span id="routineAlumnoCount">0</span>)</label>
+            <select id="routineProfeFilter"></select>
+          </div>
+          <div>
+            <label for="routineSearchInput">Buscar alumno</label>
+            <input type="text" id="routineSearchInput" placeholder="Nombre o apodo..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="routineAlumnoSelect">Alumno</label>
+          <select id="routineAlumnoSelect"></select>
+        </div>
+
+        <label>Día de entrenamiento</label>
+        <div class="days-bar" id="routineDaysBar"></div>
+
+        <div class="field">
+          <label for="routineDayNameInput">Título del día</label>
+          <input type="text" id="routineDayNameInput" placeholder="Ej: Día 1 - Piernas y Torso" />
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-success btn-sm" id="btnEnviarRutinaWhatsapp">Enviar por WhatsApp</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCopiarRutinaTexto">Copiar texto</button>
+        </div>
+      </div>
+
+      <div class="card" id="profeAddAlumnoCard" style="display: none;">
+        <h3>Cargar nuevo alumno</h3>
+        <div class="row-3 field">
+          <div>
+            <label for="profeNewAlumnoNombre">Nombre y apellido</label>
+            <input type="text" id="profeNewAlumnoNombre" placeholder="Ej: Lucas Fernández" />
+          </div>
+          <div>
+            <label for="profeNewAlumnoApodo">Apodo</label>
+            <input type="text" id="profeNewAlumnoApodo" placeholder="Ej: Luquitas" />
+          </div>
+          <div>
+            <label for="profeNewAlumnoTel">Teléfono / WhatsApp</label>
+            <input type="text" id="profeNewAlumnoTel" placeholder="Ej: 549341..." />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="btnProfeAgregarAlumno">Agregar alumno</button>
+      </div>
+
+      <div class="card">
+        <h3>Plantillas</h3>
+        <div class="field">
+          <label for="templateSelect">Plantilla seleccionada</label>
+          <select id="templateSelect"></select>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label for="saveTemplateNameInput">Nombre para guardar plantilla</label>
+            <input type="text" id="saveTemplateNameInput" placeholder="Ej: Fuerza Base" />
+          </div>
+          <div>
+            <label for="newTemplateTitleInput">Crear plantilla vacía</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="newTemplateTitleInput" placeholder="Ej: Rutina 4 días" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCreateEmptyTemplate">Crear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSaveCurrentDayAsTemplate">Guardar día como plantilla</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSaveFullRoutineAsTemplate">Guardar rutina completa</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplyTemplateToAlumno">Aplicar al alumno</button>
+        </div>
+
+        <div class="template-preview" id="templatePreviewBox"></div>
+      </div>
+
+      <div class="card">
+        <h3>Copiar rutina de otro alumno</h3>
+        <div class="row-2 field">
+          <div>
+            <label for="copyFromAlumnoSelect">Copiar desde (mismo día)</label>
+            <select id="copyFromAlumnoSelect"></select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-secondary btn-full" id="btnCopiarRutina">Copiar día al alumno actual</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="formEjercicioTitulo">Agregar ejercicio a la rutina</h3>
+        <div class="row-2 field">
+          <div>
+            <label for="ejDestino">Guardar en</label>
+            <select id="ejDestino">
+              <option value="alumno">Rutina del alumno</option>
+              <option value="plantilla">Plantilla seleccionada</option>
+            </select>
+          </div>
+          <div>
+            <label for="ejTipo">Tipo de ejercicio</label>
+            <select id="ejTipo">
+              <option value="fuerza">Fuerza / Máquina / Cable</option>
+              <option value="aerobico">Aeróbico / Cinta / Bici</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ejNombre">Nombre del ejercicio</label>
+          <input type="text" id="ejNombre" placeholder="Ej: Prensa 45° o Cinta inclinada" />
+        </div>
+
+        <div class="row-3 field" id="camposFuerza">
+          <div>
+            <label for="ejSeries">Series</label>
+            <input type="number" id="ejSeries" min="1" max="12" value="3" />
+          </div>
+          <div>
+            <label for="ejReps">Repeticiones</label>
+            <input type="text" id="ejReps" value="8-12" />
+          </div>
+          <div>
+            <label for="ejDescanso">Descanso</label>
+            <input type="text" id="ejDescanso" value="90s" />
+          </div>
+        </div>
+
+        <div class="row-2 field" id="camposAerobico" style="display: none;">
+          <div>
+            <label for="ejTiempo">Tiempo</label>
+            <input type="text" id="ejTiempo" value="25 min" placeholder="Ej: 25 min" />
+          </div>
+          <div>
+            <label for="ejIntensidadAero">Velocidad / Inclinación / Ritmo</label>
+            <input type="text" id="ejIntensidadAero" placeholder="Ej: 5 km/h · Inc. 4%" />
+          </div>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label for="ejEsfuerzo">Esfuerzo / RIR / Observación</label>
+            <input type="text" id="ejEsfuerzo" placeholder="Ej: RIR 1-2" />
+          </div>
+          <div>
+            <label for="ejVideo">Enlace de YouTube (opcional)</label>
+            <input type="text" id="ejVideo" placeholder="https://youtube.com/..." />
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btnGuardarEjercicio">Agregar ejercicio</button>
+          <button type="button" class="btn btn-secondary" id="btnCancelarEdicion" style="display: none;">Cancelar edición</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Ejercicios cargados en este día</h3>
+        <div id="routineExercisesList"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA ADMIN Y PROFES -->
+    <section id="tab-admin" class="panel">
+      <div class="card">
+        <h2>Perfil activo y acceso rápido</h2>
+        <div class="field">
+          <label for="activeUserSelect">Elegir perfil activo</label>
+          <select id="activeUserSelect"></select>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAdminLink">Copiar enlace directo de Administrador</button>
+      </div>
+
+      <div class="card">
+        <h2>Agregar profe</h2>
+        <div class="row-2 field">
+          <div>
+            <label for="nuevoProfeNombre">Nombre del profe</label>
+            <input type="text" id="nuevoProfeNombre" placeholder="Ej: Profe Martín" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary btn-full" id="btnAgregarProfe">Agregar profe</button>
+          </div>
+        </div>
+        <div id="profesAdminList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cargar alumno</h2>
+        <div class="row-2 field">
+          <div>
+            <label for="nuevoAlumnoNombre">Nombre y apellido</label>
+            <input type="text" id="nuevoAlumnoNombre" placeholder="Ej: Nicolás Gómez" />
+          </div>
+          <div>
+            <label for="nuevoAlumnoApodo">Apodo</label>
+            <input type="text" id="nuevoAlumnoApodo" placeholder="Ej: Nico" />
+          </div>
+        </div>
+        <div class="row-2 field">
+          <div>
+            <label for="nuevoAlumnoTel">Teléfono / WhatsApp</label>
+            <input type="text" id="nuevoAlumnoTel" placeholder="Ej: 549341..." />
+          </div>
+          <div>
+            <label for="nuevoAlumnoProfeSelect">Profe asignado</label>
+            <select id="nuevoAlumnoProfeSelect"></select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="btnAgregarAlumno">Agregar alumno</button>
+      </div>
+
+      <div class="card">
+        <h2>Alumnos cargados (<span id="adminAlumnosCount">0</span>)</h2>
+        <div class="row-2 field">
+          <div>
+            <label for="adminProfeFilter">Filtrar por profe</label>
+            <select id="adminProfeFilter"></select>
+          </div>
+          <div>
+            <label for="adminSearchInput">Buscar alumno</label>
+            <input type="text" id="adminSearchInput" placeholder="Nombre o apodo..." />
+          </div>
+        </div>
+        <div id="alumnosAdminList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;">Registro de actividad</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnVaciarLogs">Limpiar</button>
+        </div>
+        <div id="logsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1255,3 +1945,5 @@
     renderAll();
     syncCloudToLocal();
   </script>
+</body>
+</html>
